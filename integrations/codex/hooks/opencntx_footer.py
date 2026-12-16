@@ -69,6 +69,60 @@ VISUAL_TARGET_RE = re.compile(
 TOKEN_EVENT_RE = re.compile(rb'"type"\s*:\s*"token_count"')
 MAX_TOKEN_TRANSCRIPT_BYTES = 128 * 1024 * 1024
 MAX_TOKEN_EVENT_BYTES = 64 * 1024
+TOKEN_SCAN_CHUNK_BYTES = 65_536
+REVERSED_TOKEN_EVENT_RE = re.compile(rb'"tnuoc_nekot"\s{0,256}:\s{0,256}"epyt"')
+REVERSED_TOKEN_MARKER_SPAN = 13 + 256 + 1 + 256 + 6
+
+
+class _ReverseTokenMarker:
+    """Find the bounded reverse spelling of a token event across chunks."""
+
+    def __init__(self) -> None:
+        self.tail = b""
+        self.found = False
+
+    def feed_earlier(self, fragment: bytes) -> None:
+        if self.found or not fragment:
+            return
+        candidate = self.tail + fragment[::-1]
+        if REVERSED_TOKEN_EVENT_RE.search(candidate) is not None:
+            self.found = True
+            return
+        self.tail = candidate[-(REVERSED_TOKEN_MARKER_SPAN - 1) :]
+
+
+class _PendingTranscriptLine:
+    """Keep small records intact and scan overlong records with bounded state."""
+
+    def __init__(self) -> None:
+        self.content: bytes | None = b""
+        self.marker: _ReverseTokenMarker | None = None
+        self.size = 0
+
+    def prepend(self, earlier: bytes) -> None:
+        if not earlier:
+            return
+        new_size = self.size + len(earlier)
+        if self.marker is not None:
+            self.marker.feed_earlier(earlier)
+        elif new_size <= MAX_TOKEN_EVENT_BYTES:
+            assert self.content is not None
+            self.content = earlier + self.content
+        else:
+            assert self.content is not None
+            marker = _ReverseTokenMarker()
+            marker.feed_earlier(self.content)
+            marker.feed_earlier(earlier)
+            self.content = None
+            self.marker = marker
+        self.size = new_size
+
+    def event(self) -> tuple[bool, int | None]:
+        if self.marker is not None:
+            return self.marker.found, None
+        if not self.content:
+            return False, None
+        return _token_event_total(self.content)
 
 
 def _transcript_size(data: dict[str, Any]) -> str:
@@ -126,19 +180,45 @@ def _transcript_token_total(data: dict[str, Any]) -> int | None:
                 or opened.st_size > MAX_TOKEN_TRANSCRIPT_BYTES
             ):
                 return None
-            pending = b""
+            pending = _PendingTranscriptLine()
+            first_chunk = True
             position = opened.st_size
             while position > 0:
-                start = max(0, position - 65_536)
+                start = max(0, position - TOKEN_SCAN_CHUNK_BYTES)
                 stream.seek(start)
-                parts = (stream.read(position - start) + pending).split(b"\n")
-                pending = parts[0]
-                for raw_line in reversed(parts[1:]):
-                    found_event, total = _token_event_total(raw_line)
+                chunk = stream.read(position - start)
+                parts = chunk.split(b"\n")
+                if first_chunk:
+                    first_chunk = False
+                    if len(parts) == 1:
+                        pending.prepend(parts[0])
+                    else:
+                        found_event, total = _token_event_total(parts[-1])
+                        if found_event:
+                            return total
+                        for raw_line in reversed(parts[1:-1]):
+                            found_event, total = _token_event_total(raw_line)
+                            if found_event:
+                                return total
+                        pending.prepend(parts[0])
+                elif len(parts) == 1:
+                    pending.prepend(chunk)
+                else:
+                    pending.prepend(parts[-1])
+                    found_event, total = pending.event()
                     if found_event:
                         return total
+                    pending = _PendingTranscriptLine()
+                    for raw_line in reversed(parts[1:-1]):
+                        found_event, total = _token_event_total(raw_line)
+                        if found_event:
+                            return total
+                    pending.prepend(parts[0])
+                if start == 0:
+                    found_event, total = pending.event()
+                    return total if found_event else None
                 position = start
-            found_event, total = _token_event_total(pending)
+            found_event, total = pending.event()
             return total if found_event else None
     except (OSError, ValueError, TypeError):
         return None
@@ -208,11 +288,7 @@ def _skip_requested(prompt: str) -> bool:
 def _visual_work_requested(prompt: str) -> bool:
     actions = [match.span() for match in VISUAL_ACTION_RE.finditer(prompt)]
     targets = [match.span() for match in VISUAL_TARGET_RE.finditer(prompt)]
-    return any(
-        abs(action[0] - target[0]) <= 180
-        for action in actions
-        for target in targets
-    )
+    return any(abs(action[0] - target[0]) <= 180 for action in actions for target in targets)
 
 
 def _visual_skill_context() -> str:

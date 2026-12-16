@@ -8,8 +8,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from opencntx.knowledge import KnowledgeError, build_index
+from opencntx.knowledge_io import validate_output_paths
 from opencntx.search_index import build_search_index, search_index_status
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -85,6 +87,20 @@ class IndexOutputCollisionRegressions(unittest.TestCase):
 
         self.assertEqual(self.source.read_bytes(), self.source_bytes)
         self.assertEqual(alias.read_bytes(), self.source_bytes)
+
+    def test_api_rejects_casefold_samefile_source_alias(self) -> None:
+        alias = self.root / "readme.md"
+        alias_bytes = b"Keep this separate Linux file unchanged.\n"
+        alias.write_bytes(alias_bytes)
+
+        with (
+            patch("opencntx.knowledge_io.os.path.samefile", return_value=True),
+            self.assertRaisesRegex(KnowledgeError, "project source file"),
+        ):
+            validate_output_paths(self.root, [alias], source_paths=[self.source])
+
+        self.assertEqual(self.source.read_bytes(), self.source_bytes)
+        self.assertEqual(alias.read_bytes(), alias_bytes)
 
     def test_api_preserves_existing_non_text_project_files(self) -> None:
         binary = self.root / "owner-image.bin"

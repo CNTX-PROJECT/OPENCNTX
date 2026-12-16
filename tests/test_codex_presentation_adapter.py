@@ -69,9 +69,7 @@ class CodexPresentationAdapterTests(unittest.TestCase):
 
     def test_prompt_submit_supplies_current_footer_values_and_visual_skill(self) -> None:
         value = json.loads(
-            self.submit_context(
-                {"prompt": "Review a Markdown guide and improve its layout."}
-            )
+            self.submit_context({"prompt": "Review a Markdown guide and improve its layout."})
         )
         specific = value["hookSpecificOutput"]
         self.assertEqual(specific["hookEventName"], "UserPromptSubmit")
@@ -99,14 +97,10 @@ class CodexPresentationAdapterTests(unittest.TestCase):
         self.assertFalse((self.codex_home / "tmp" / "opencntx-footer").exists())
 
     def test_brief_ordinary_prose_still_gets_footer_guidance(self) -> None:
-        for index, prompt in enumerate(
-            ("Give a short normal reply.",)
-        ):
+        for index, prompt in enumerate(("Give a short normal reply.",)):
             with self.subTest(prompt=prompt):
                 value = json.loads(
-                    self.submit_context(
-                        {"turn_id": f"brief-turn-{index}", "prompt": prompt}
-                    )
+                    self.submit_context({"turn_id": f"brief-turn-{index}", "prompt": prompt})
                 )
                 extra = value["hookSpecificOutput"]["additionalContext"]
                 self.assertIn("Assignment", extra)
@@ -139,9 +133,7 @@ class CodexPresentationAdapterTests(unittest.TestCase):
         self.transcript.write_text(
             "".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8"
         )
-        extra = json.loads(self.submit_context())["hookSpecificOutput"][
-            "additionalContext"
-        ]
+        extra = json.loads(self.submit_context())["hookSpecificOutput"]["additionalContext"]
         self.assertIn("Tokens `≈12,3M`", extra)
         self.assertNotIn("MESSAGE_CANARY", extra)
 
@@ -158,12 +150,26 @@ class CodexPresentationAdapterTests(unittest.TestCase):
         extra = json.loads(self.submit_context())["hookSpecificOutput"]["additionalContext"]
         self.assertIn("Tokens `≈5,7k`", extra)
 
+    def test_oversized_non_token_line_is_skipped_with_bounded_memory(self) -> None:
+        event = {
+            "type": "event_msg",
+            "payload": {
+                "type": "token_count",
+                "info": {"total_token_usage": {"total_tokens": 4321}},
+            },
+        }
+        large_message = {"type": "message", "text": "x" * (16 * 1024 * 1024)}
+        self.transcript.write_text(
+            json.dumps(event) + "\n" + json.dumps(large_message) + "\n",
+            encoding="utf-8",
+        )
+        extra = json.loads(self.submit_context())["hookSpecificOutput"]["additionalContext"]
+        self.assertIn("Tokens `≈4,3k`", extra)
+
     def test_unknown_or_malformed_token_telemetry_stays_unmeasured(self) -> None:
         unknown = {"type": "message", "text": "total_tokens 9000000"}
         self.transcript.write_text(json.dumps(unknown) + "\n", encoding="utf-8")
-        extra = json.loads(self.submit_context())["hookSpecificOutput"][
-            "additionalContext"
-        ]
+        extra = json.loads(self.submit_context())["hookSpecificOutput"]["additionalContext"]
         self.assertIn("Tokens `not measured`", extra)
 
         malformed = {
@@ -173,34 +179,30 @@ class CodexPresentationAdapterTests(unittest.TestCase):
                 "info": {"total_token_usage": {"total_tokens": "invalid"}},
             },
         }
-        self.transcript.write_text(
-            json.dumps(malformed) + "\n", encoding="utf-8"
-        )
-        extra = json.loads(
-            self.submit_context({"turn_id": "turn-malformed"})
-        )["hookSpecificOutput"]["additionalContext"]
+        self.transcript.write_text(json.dumps(malformed) + "\n", encoding="utf-8")
+        extra = json.loads(self.submit_context({"turn_id": "turn-malformed"}))[
+            "hookSpecificOutput"
+        ]["additionalContext"]
         self.assertIn("Tokens `not measured`", extra)
 
         oversized = json.dumps(malformed) + (" " * (64 * 1024)) + "\n"
         self.transcript.write_text(oversized, encoding="utf-8")
-        extra = json.loads(
-            self.submit_context({"turn_id": "turn-oversized"})
-        )["hookSpecificOutput"]["additionalContext"]
+        extra = json.loads(self.submit_context({"turn_id": "turn-oversized"}))[
+            "hookSpecificOutput"
+        ]["additionalContext"]
         self.assertIn("Tokens `not measured`", extra)
 
     def test_transcript_measurement_and_model_fallback_are_explicit(self) -> None:
-        extra = json.loads(
-            self.submit_context({"model": "", "prompt": "Explain this task."})
-        )["hookSpecificOutput"]["additionalContext"]
+        extra = json.loads(self.submit_context({"model": "", "prompt": "Explain this task."}))[
+            "hookSpecificOutput"
+        ]["additionalContext"]
         self.assertIn("Model `not reliably available`", extra)
         self.assertIn("Chat `1,6 MB`", extra)
 
         link = self.codex_home / "transcript-link"
         link.symlink_to(self.transcript)
         extra = json.loads(
-            self.submit_context(
-                {"turn_id": "turn-symlink", "transcript_path": str(link)}
-            )
+            self.submit_context({"turn_id": "turn-symlink", "transcript_path": str(link)})
         )["hookSpecificOutput"]["additionalContext"]
         self.assertIn("Chat `not measured`", extra)
 
