@@ -1,20 +1,20 @@
 {
   "format": "opencntx-publication-v1",
-  "version": "1.8.6",
-  "tag": "v1.8.6",
-  "source_commit": "e3dc787e23402697e5659c92e070a204539e61f5",
-  "release_id": 391566686,
+  "version": "1.8.7",
+  "tag": "v1.8.7",
+  "source_commit": "9054fa37bf59d69c1548f610f536c3d64570824c",
+  "release_id": 485308760,
   "release_kind": "regular",
   "artifact_qualification": "full-ci-windows-ubuntu-python311-314",
   "artifacts": {
-    "opencntx-1.8.6-py3-none-any.whl": "47c96b399373a6ac7f16f3af9bff92a2546a8749376c88cced2b0e8c86e61633",
-    "opencntx-1.8.6.tar.gz": "66b2459b44010dcc4fc964c2fd7e8819f67d6469a7fa913865f5934975debeeb",
-    "SHA256SUMS": "4d918f679a6a2e000894112a840243a938b9b69b498d0daed3dcae58ce0bf7b5",
-    "BUILD-RECORD.json": "e17835d4d10a74b54d900249481bedac950d60c200e615a1a124490cee647281"
+    "opencntx-1.8.7-py3-none-any.whl": "80b05d5a3b1d177efc5e432c4123b1e195a9e814f6537ea5849581c168d98e43",
+    "opencntx-1.8.7.tar.gz": "46d8ac5a001a962cd6f6b5c98a3a31e51d0215867750245639b89ac46a124713",
+    "SHA256SUMS": "fccae4877302c07f9249980bf563f8e9a8762ef7c86e25a07fddc46d42874f6f",
+    "BUILD-RECORD.json": "296b9c28c31c6cb00b8c3683a51bdfb6d64069c84ce0d1d3545f4cc0838be612"
   },
   "rollback": {
-    "version": "1.8.5",
-    "wheel": "opencntx-1.8.5-py3-none-any.whl",
-    "sha256": "83f653461d8718a73451bce8769177b166b06f045eb49cd59fc9edebb16cb5ce"
+    "version": "1.8.6",
+    "wheel": "opencntx-1.8.6-py3-none-any.whl",
+    "sha256": "47c96b399373a6ac7f16f3af9bff92a2546a8749376c88cced2b0e8c86e61633"
   }
 }
