@@ -190,7 +190,7 @@ status = "local-candidate"
             result = inspect_maintenance(root)
             self.assertEqual("RELEASE_RUNTIME_ALIGNED_MAINTENANCE", result["result"])
             self.assertFalse(result["artifact_equivalence_claimed"])
-        self.assertEqual(12, inspect_current_version_surfaces(root)["surface_count"])
+        self.assertEqual(15, inspect_current_version_surfaces(root)["surface_count"])
 
     def test_newer_stable_tag_blocks_stale_maintenance(self) -> None:
         from publication_maintenance import inspect_maintenance

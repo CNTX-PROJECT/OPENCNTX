@@ -19,6 +19,30 @@
       "version_source": "published"
     },
     {
+      "path": "CHANGELOG.md",
+      "patterns": [
+        "## {version} - [0-9]{4}-[0-9]{2}-[0-9]{2}"
+      ],
+      "purpose": "Current published identity, not historical certification",
+      "version_source": "published"
+    },
+    {
+      "path": "docs/release-1.8.7.md",
+      "patterns": [
+        "# OPENCNTX {version}"
+      ],
+      "purpose": "Current published identity, not historical certification",
+      "version_source": "published"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
+      "patterns": [
+        "For example v{version},"
+      ],
+      "purpose": "Current published identity, not historical certification",
+      "version_source": "published"
+    },
+    {
       "path": "docs/README.md",
       "patterns": [
         "Current published package: \\*\\*{version}"
