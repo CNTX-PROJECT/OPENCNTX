@@ -73,6 +73,46 @@ def findings(text: str) -> list[dict[str, Any]]:
     return sorted(result, key=lambda item: (int(item["line"]), str(item["term"])))
 
 
+def _without_approved_localization(path: Path, text: str) -> str:
+    """Exclude only explicit locale data, hook patterns and localized test fixtures."""
+    try:
+        relative = path.relative_to(ROOT).as_posix()
+    except ValueError:
+        return text
+
+    blocks: tuple[tuple[str, str], ...] = ()
+    if relative == "src/opencntx/presentation.py":
+        blocks = (
+            (
+                "FOOTER_PRESENTATION: dict[str, FooterPresentation] = {",
+                "\n\n\ndef validate_host_presentation",
+            ),
+        )
+    elif relative == "integrations/codex/hooks/opencntx_footer.py":
+        blocks = (
+            ("SKIP_PATTERNS = (", "\nMACHINE_OUTPUT_PATTERNS ="),
+            ("VISUAL_ACTION_RE = re.compile(", "\nTOKEN_EVENT_RE ="),
+        )
+    elif relative == "tests/test_codex_presentation_adapter.py":
+        blocks = (
+            (
+                "    def test_exact_only_and_machine_prompts_get_no_footer_context",
+                "\n    def test_stop_event_is_a_noop_and_cannot_start_a_second_answer",
+            ),
+        )
+
+    for start_marker, end_marker in blocks:
+        start = text.find(start_marker)
+        end = text.find(end_marker, start + len(start_marker)) if start >= 0 else -1
+        if start >= 0 and end >= 0:
+            text = text[:start] + text[end:]
+    return text
+
+
+def _path_findings(path: Path, text: str) -> list[dict[str, Any]]:
+    return findings(_without_approved_localization(path, text))
+
+
 def _tracked_paths() -> tuple[Path, ...]:
     executable = shutil.which("git")
     if executable is None:
@@ -104,7 +144,7 @@ def check_public_english(paths: Iterable[Path] | None = None) -> dict[str, Any]:
             text = path.read_text(encoding="utf-8")
         except (OSError, UnicodeError):
             continue
-        for item in findings(text):
+        for item in _path_findings(path, text):
             all_findings.append(
                 {
                     "path": path.relative_to(ROOT).as_posix()

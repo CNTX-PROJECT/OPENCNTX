@@ -27,10 +27,14 @@ PyPI and TestPyPI remain outside the current distribution route. A materially ch
 
 The existing reproducible builder remains a development tool. It requires a clean checkout and an absent or empty output directory. It creates unpublished local candidates; it does not upload, overwrite an immutable release, or prove that every proposed feature is implemented.
 
+This source checkout prepares v1.8.7 as a local candidate. The published v1.8.6
+assets above remain the current installable release until the v1.8.7 tag and
+GitHub Release are published.
+
 Pinned toolchain:
 
 ```text
-python -m pip install --disable-pip-version-check build==1.3.0 setuptools==83.0.0
+python -m pip install --disable-pip-version-check build==1.3.0 setuptools==84.1.0
 ```
 
 PowerShell:
@@ -39,17 +43,17 @@ PowerShell:
 $commit = git rev-parse HEAD
 $tree = git rev-parse 'HEAD^{tree}'
 python tools/release_artifacts.py build --repository . --output dist --expected-commit $commit --expected-tree $tree
-python tools/release_artifacts.py verify --directory dist --expected-version 1.8.6 --expected-commit $commit --expected-tree $tree
+python tools/release_artifacts.py verify --directory dist --expected-version 1.8.7 --expected-commit $commit --expected-tree $tree
 ```
 
 Linux:
 
 ```sh
-python3 -m pip install --disable-pip-version-check build==1.3.0 setuptools==83.0.0
+python3 -m pip install --disable-pip-version-check build==1.3.0 setuptools==84.1.0
 commit="$(git rev-parse HEAD)"
 tree="$(git rev-parse 'HEAD^{tree}')"
 python3 tools/release_artifacts.py build --repository . --output dist --expected-commit "$commit" --expected-tree "$tree"
-python3 tools/release_artifacts.py verify --directory dist --expected-version 1.8.6 --expected-commit "$commit" --expected-tree "$tree"
+python3 tools/release_artifacts.py verify --directory dist --expected-version 1.8.7 --expected-commit "$commit" --expected-tree "$tree"
 ```
 
 These commands verify a local build against its exact source commit and tree. They do not upload files or replace an immutable GitHub Release; compare any release download with the exact hashes in `publication.json`.
@@ -57,8 +61,8 @@ These commands verify a local build against its exact source commit and tree. Th
 ## Installation smoke checks
 
 ```text
-python tools/release_artifacts.py smoke --artifact dist/opencntx-1.8.6-py3-none-any.whl --expected-version 1.8.6
-python tools/release_artifacts.py smoke --artifact dist/opencntx-1.8.6.tar.gz --expected-version 1.8.6
+python tools/release_artifacts.py smoke --artifact dist/opencntx-1.8.7-py3-none-any.whl --expected-version 1.8.7
+python tools/release_artifacts.py smoke --artifact dist/opencntx-1.8.7.tar.gz --expected-version 1.8.7
 ```
 
 A smoke check is not full platform, recovery, live-vault or provider qualification. The source CI tests and original release checks have separate commit and artifact identities.

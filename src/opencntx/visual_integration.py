@@ -127,10 +127,13 @@ def apply_visual_integration(
     if (
         approved["decision"] != "COMPLETE"
         or approved["human_review_status"] != "APPROVED"
+        or brief["authority_state"] == "NOT_AUTHORIZED"
         or approved["intent_digest"] != brief["intent_digest"]
         or valid["intent_digest"] != brief["intent_digest"]
     ):
-        raise KnowledgeError("Visual integration requires the exact approved visual review.")
+        raise KnowledgeError(
+            "Visual integration requires authorized intent and the exact approved visual review."
+        )
     relative = valid["path"]
     receipt_relative = f".opencntx/visual-integrations/{valid['plan_digest']}.json"
     receipt = {

@@ -210,7 +210,7 @@ class HardeningContractTests(unittest.TestCase):
         requirements = (ROOT / "requirements-security.txt").read_text(encoding="utf-8")
         self.assertEqual("pip-audit==2.10.1\n", requirements)
 
-    def test_dependency_finding_is_explicitly_closed_by_the_candidate_pin(self) -> None:
+    def test_historical_dependency_finding_remains_resolved_by_current_pin(self) -> None:
         register = _load("dependency-findings-v1.json")
         findings = register["findings"]
         self.assertIsInstance(findings, list)
@@ -223,7 +223,7 @@ class HardeningContractTests(unittest.TestCase):
         self.assertEqual("83.0.0", finding["resolved_version"])
         self.assertEqual("CLOSED_IN_CANDIDATE", finding["status"])
         quality = (ROOT / "requirements-quality.txt").read_text(encoding="utf-8").splitlines()
-        self.assertIn("setuptools==83.0.0", quality)
+        self.assertIn("setuptools==84.1.0", quality)
 
     def test_every_baseline_ruff_finding_has_a_closed_disposition(self) -> None:
         register = _load("ruff-findings-v1.json")

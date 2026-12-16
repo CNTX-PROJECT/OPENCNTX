@@ -33,7 +33,7 @@ python -m coverage run --branch --source=opencntx -m unittest discover -s tests
 python -m coverage json -o coverage.json
 python tools/quality_gate.py all --coverage-report coverage.json
 python tools/render_brand.py --check
-python -m pip install --disable-pip-version-check build==1.3.0 setuptools==83.0.0
+python -m pip install --disable-pip-version-check build==1.3.0 setuptools==84.1.0
 $commit = git rev-parse HEAD
 $tree = git rev-parse 'HEAD^{tree}'
 python tools/release_artifacts.py build --repository . --output dist --expected-commit $commit --expected-tree $tree

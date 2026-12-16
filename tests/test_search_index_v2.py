@@ -82,6 +82,23 @@ class SearchIndexV2Tests(unittest.TestCase):
             )
             self.assertEqual(result["results"][0]["state"], "loaded")
 
+    def test_accent_insensitive_match_returns_the_original_matching_passage(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="opencntx-search-diacritic-") as temporary:
+            root = Path(temporary)
+            source = root / "note.md"
+            source.write_text(
+                "# Travel note\n\n"
+                + ("Ordinary text without the requested word. " * 50)
+                + "\nThe café au lait is near the station.\n",
+                encoding="utf-8",
+            )
+            built = build_search_index(root, strict=True)
+            result = search_full_text(
+                Path(built["path"]), "cafe", root=root, max_tokens=500, max_snippet_chars=120
+            )
+            self.assertEqual(result["results"][0]["path"], "note.md")
+            self.assertIn("café au lait", result["results"][0]["snippet"])
+
     def test_scope_fallback_and_failed_refresh_keep_previous_database(self) -> None:
         with tempfile.TemporaryDirectory(prefix="opencntx-search-safety-") as temporary:
             root = Path(temporary)

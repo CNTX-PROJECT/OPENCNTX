@@ -129,7 +129,7 @@ def register_knowledge_commands(
     footer.add_argument("--session-id")
     footer.add_argument("--context-generation")
     footer.add_argument("--source-digest")
-    footer.add_argument("--locale", choices=("en",), default="en")
+    footer.add_argument("--locale", choices=("en", "nl"), default="en")
     footer.add_argument("--output-kind", choices=("text", "json", "tool", "code"), default="text")
     footer.add_argument(
         "--from-host-envelope",

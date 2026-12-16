@@ -23,6 +23,8 @@ from opencntx.knowledge import (
     search_index,
     write_adoption_manifest,
 )
+from opencntx.presentation import FOOTER_PRESENTATION
+from tests.test_presentation import BINDING, envelope
 
 
 def host_footer_envelope(**overrides: object) -> dict[str, object]:
@@ -293,6 +295,29 @@ class KnowledgeIndexTests(unittest.TestCase):
             )
             self.assertEqual(from_host[0], 0, from_host[2])
             self.assertIn("**Tokens:** ≈2,0M", from_host[1])
+
+            v2_envelope = root / "footer-envelope-v2.json"
+            v2_envelope.write_text(json.dumps(envelope()), encoding="utf-8")
+            from_host_v2 = run_knowledge_cli(
+                [
+                    "knowledge",
+                    "footer",
+                    "--from-host-envelope-v2",
+                    str(v2_envelope),
+                    "--session-id",
+                    BINDING["session_id"],
+                    "--context-generation",
+                    BINDING["context_generation"],
+                    "--source-digest",
+                    BINDING["source_digest"],
+                    "--locale",
+                    "nl",
+                ],
+                cwd=root,
+            )
+            self.assertEqual(from_host_v2[0], 0, from_host_v2[2])
+            dutch_labels = FOOTER_PRESENTATION["nl"]["labels"]
+            self.assertIn(f"**{dutch_labels['task_note']}:**", from_host_v2[1])
 
             bad_input = root / "bad.json"
             bad_input.write_text("{", encoding="utf-8")

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from datetime import datetime
-from typing import Any
+from typing import Any, TypedDict
 
 from .knowledge import (
     KnowledgeError,
@@ -32,6 +32,45 @@ HOST_FIELDS = frozenset(
     }
 )
 METRICS = frozenset({"chat_bytes", "total_tokens", "model", "reasoning"})
+class FooterPresentation(TypedDict):
+    labels: Mapping[str, str]
+    unknown: str
+    unavailable: str
+    unspecified: str
+
+
+FOOTER_PRESENTATION: dict[str, FooterPresentation] = {
+    "en": {
+        "labels": {
+            "task_note": "Assignment",
+            "status": "Status",
+            "now": "Now",
+            "thereafter": "Then",
+            "chat": "Chat",
+            "tokens": "Tokens",
+            "model": "Model",
+            "proposal": "Proposal",
+        },
+        "unknown": "unknown",
+        "unavailable": "not measured",
+        "unspecified": "not specified",
+    },
+    "nl": {
+        "labels": {
+            "task_note": "Opdracht",
+            "status": "Status",
+            "now": "Nu",
+            "thereafter": "Daarna",
+            "chat": "Chat",
+            "tokens": "Tokens",
+            "model": "Model",
+            "proposal": "Voorstel",
+        },
+        "unknown": "onbekend",
+        "unavailable": "niet gemeten",
+        "unspecified": "geen vervolgstap",
+    },
+}
 
 
 def validate_host_presentation(
@@ -101,7 +140,7 @@ def presentation_footer(
     thereafter: str | None = None,
 ) -> str:
     """Render partial measured telemetry; structured deliveries never receive prose."""
-    if output_kind not in {"text", "json", "tool", "code"} or locale != "en":
+    if output_kind not in {"text", "json", "tool", "code"} or locale not in FOOTER_PRESENTATION:
         raise KnowledgeError("Presentation output kind or locale is unsupported.")
     valid = validate_host_presentation(
         envelope,
@@ -112,8 +151,9 @@ def presentation_footer(
     if output_kind != "text":
         return ""
     values = {name: metric["value"] for name, metric in valid["metrics"].items()}
-    unknown = "unknown"
-    unavailable = "not measured"
+    presentation = FOOTER_PRESENTATION[locale]
+    unknown = presentation["unknown"]
+    unavailable = presentation["unavailable"]
     model = str(values["model"] or unknown)
     if values["reasoning"] is not None:
         model += "/" + str(values["reasoning"])
@@ -129,10 +169,10 @@ def presentation_footer(
         if values["total_tokens"] is not None
         else unavailable,
         model=model,
-        proposal=valid["proposal"] or "not specified",
+        proposal=valid["proposal"] or presentation["unspecified"],
         profile=profile,
     )
-    return render_footer(contract)
+    return render_footer(contract, labels=presentation["labels"])
 
 
 def append_footer_once(body: str, footer: str) -> str:

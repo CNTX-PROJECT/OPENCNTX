@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import re
 import stat
+import unicodedata
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -96,6 +97,11 @@ def paths_alias(left: Path, right: Path) -> bool:
     )
 
 
+def _casefolded_path_key(path: Path) -> str:
+    normalized = os.path.normcase(os.path.normpath(os.fspath(path)))
+    return unicodedata.normalize("NFD", normalized).casefold()
+
+
 def validate_output_paths(
     root: Path,
     outputs: Iterable[Path],
@@ -114,9 +120,21 @@ def validate_output_paths(
         for other in destinations[index + 1 :]:
             if paths_alias(destination, other):
                 raise KnowledgeError("Index outputs must not alias one another.")
+        destination_path = destination.expanduser().absolute()
+        destination_key = os.path.normcase(os.path.normpath(os.fspath(destination_path)))
+        destination_casefolded_key = _casefolded_path_key(destination_path)
         for source in sources:
-            if paths_alias(destination, source):
+            source_path = source.expanduser().absolute()
+            source_key = os.path.normcase(os.path.normpath(os.fspath(source_path)))
+            if destination_key == source_key:
                 raise KnowledgeError("Index output must not replace a project source file.")
+            if destination_casefolded_key == _casefolded_path_key(source_path):
+                try:
+                    same_file = os.path.samefile(destination_path, source_path)
+                except (OSError, RuntimeError, ValueError):
+                    same_file = False
+                if same_file:
+                    raise KnowledgeError("Index output must not replace a project source file.")
         for protected in reserved:
             if paths_alias(destination, protected):
                 raise KnowledgeError("Index output conflicts with another managed product file.")

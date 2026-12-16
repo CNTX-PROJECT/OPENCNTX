@@ -571,7 +571,7 @@ class PublicQualityTests(unittest.TestCase):
             '"3.14"',
             "PYTHONDONTWRITEBYTECODE",
             "PYTHONUTF8",
-            "python -m pip install --disable-pip-version-check build==1.3.0 setuptools==83.0.0",
+            "python -m pip install --disable-pip-version-check build==1.3.0 setuptools==84.1.0",
             "python -m pip install --disable-pip-version-check -r requirements-quality.txt",
             "python -m pip check",
             'environment.write("PIP_NO_INDEX=1\\n")',
@@ -605,7 +605,7 @@ class PublicQualityTests(unittest.TestCase):
                 "hypothesis==6.165.10",
                 "mypy==2.3.1",
                 "ruff==0.16.3",
-                "setuptools==83.0.0",
+                "setuptools==84.1.0",
             },
             set(quality_requirements.splitlines()),
         )
@@ -800,7 +800,7 @@ class PublicQualityTests(unittest.TestCase):
             with self.subTest(surface=name):
                 text = surface.read_text(encoding="utf-8")
                 self.assertIn("build==1.3.0", text)
-                self.assertIn("setuptools==83.0.0", text)
+                self.assertIn("setuptools==84.1.0", text)
                 self.assertNotIn("setuptools==80.9.0", text)
 
         with (ROOT / "tests/fixtures/hardening/dependency-findings-v1.json").open(

@@ -15,6 +15,7 @@ pack, inspect and verify. Workspace and continuity are optional.
 | Installation, a first package, updates or removal | [Install and update 1.8.6](install-and-update.md) · [Get started](start-here.md) |
 | A short explanation of the product | [How it works](how-it-works.md) · [Knowledge layer](knowledge-layer.md) |
 | Latest release and current work | [1.8.6 release](release-1.8.6.md) · [Current work](roadmap.md) |
+| v1.8.7 candidate | [Candidate scope and release gates](release-1.8.7.md) · [Release status](releases.md) |
 | Earlier development plans | [1.8.4 qualification roadmap](roadmap-1.8.4.md); [1.8.3 release roadmap](roadmap-1.8.3.md); [1.8.2 release roadmap](roadmap-1.8.2.md); [1.8.1 release roadmap](roadmap-1.8.1.md); [1.8.0 release roadmap](roadmap-1.8.0.md); [Roadmap](roadmap.md); [complete historical plan](roadmap-plan.md) |
 | Published software versus future work | [Releases and current status](releases.md) |
 | Help with a failure | [Troubleshooting](troubleshooting.md) · [Support](../SUPPORT.md) |
@@ -61,7 +62,7 @@ These guides describe your project workflow, not OPENCNTX's development roadmap.
 - [Roadmap continuity and AUTO PILOT](continuity.md) — native task state, evidence and handoff.
 - [Project roadmap routing](project-roadmaps.md) — small steps, child roadmaps, return anchors, and bounded context.
 - [Goal-bound workflows](goal-bound-workflows.md) — request, action and outcome binding.
-- [Adaptive AI workflow](adaptive-ai-workflow.md) — existing host contracts, storage and presentation boundaries.
+- [Adaptive AI workflow](adaptive-ai-workflow.md) — existing host contracts, storage and presentation boundaries. The [optional Codex presentation adapter](codex-presentation-adapter.md) is host-specific and does not change the provider-neutral core.
 - [Playbooks and roles](playbooks-and-roles.md) — methods and permitted actions.
 - [OWNER flow](owner-flow.md) — proposal, authority, review and closure.
 

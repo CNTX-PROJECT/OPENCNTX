@@ -53,6 +53,18 @@ def all_parsers(parser: argparse.ArgumentParser) -> tuple[argparse.ArgumentParse
 
 
 class LanguageContractTests(unittest.TestCase):
+    def test_localized_output_is_limited_to_declared_runtime_tables(self) -> None:
+        presentation = REPOSITORY_ROOT / "src" / "opencntx" / "presentation.py"
+        source = presentation.read_text(encoding="utf-8")
+        self.assertEqual([], public_language_gate._path_findings(presentation, source))
+        blocked_term = public_language_gate._terms()[0]
+        added_prose = source.replace(
+            "METRICS = frozenset",
+            f"{blocked_term} outside the locale table\nMETRICS = frozenset",
+            1,
+        )
+        self.assertTrue(public_language_gate._path_findings(presentation, added_prose))
+
     def test_r9_legacy_corpus_is_explicit_immutable_and_not_an_active_template(self) -> None:
         manifest_path = REPOSITORY_ROOT / "tests" / "legacy-compatibility-r9.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))

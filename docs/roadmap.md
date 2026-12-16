@@ -12,6 +12,17 @@ This page is the current development overview. Historical task lists are records
 
 The regular 1.8.6 package and immutable artifacts are published. Fail-closed scans and output-collision protections are implemented; earlier compact search remains available. See [release status](releases.md) for artifact identities and qualification evidence.
 
+## v1.8.7 candidate
+
+The current candidate is undergoing release qualification. Its scoped changes
+cover a measured no-op optimization, accent-insensitive search excerpts,
+authorized visual integration, Dutch v2 footer presentation, and a smaller,
+more selective optional Codex adapter. Existing project data and v1 contracts
+remain compatibility requirements. The Codex adapter does not make the core
+dependent on Codex or another model provider. See the [candidate scope](release-1.8.7.md)
+and [release status](releases.md). Until publication is complete, v1.8.6 remains
+the installable release.
+
 ## Repository maintenance
 
 The 1.8.5 publication-maintenance work aligned public entry points, separated historical navigation and added publication/link checks. Its exact outcomes and preservation boundaries are recorded in [repository maintenance](repository-maintenance.md); the current release has its own scope and CI evidence.
