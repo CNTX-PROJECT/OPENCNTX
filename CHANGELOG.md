@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.7 - 2026-12-16
+
+Local release candidate. Fixes visual integration authority handling and
+accent-insensitive result snippets, reduces no-op index work, adds Dutch v2
+footer rendering, and improves the optional Codex adapter's telemetry lookup,
+context size, exact-output recognition, and visual-task routing. Existing v1
+contracts and the provider-neutral core remain in place. See the [1.8.7
+candidate scope](docs/release-1.8.7.md). This candidate is not yet a published
+GitHub release.
+
 ## 1.8.6 - 2026-09-18
 
 Published as the regular GitHub Release from the immutable `v1.8.6` tag. Fail

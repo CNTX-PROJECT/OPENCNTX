@@ -115,7 +115,16 @@ def validate_output_paths(
             if paths_alias(destination, other):
                 raise KnowledgeError("Index outputs must not alias one another.")
         for source in sources:
-            if paths_alias(destination, source):
+            # Source paths come from the bounded scanners, which have already
+            # rejected symlinks and reparse points. Output validation also
+            # rejects symlink outputs and multiply linked files below. Under
+            # those conditions, normalized absolute path equality detects the
+            # only remaining source collision without resolving every scanned
+            # source a second time on large no-op builds.
+            source_path = source.expanduser().absolute()
+            destination_key = os.path.normcase(os.path.normpath(os.fspath(destination)))
+            source_key = os.path.normcase(os.path.normpath(os.fspath(source_path)))
+            if destination_key == source_key:
                 raise KnowledgeError("Index output must not replace a project source file.")
         for protected in reserved:
             if paths_alias(destination, protected):

@@ -10,6 +10,17 @@ roadmap checkbox is never a substitute for release evidence.
 
 Release verification is live in the public workflow (`CI_ACTIVE`).
 
+## Local candidate: v1.8.7
+
+[Candidate scope](release-1.8.7.md) · [Current development overview](roadmap.md)
+
+Version 1.8.7 is in qualification. It is not yet a published or installable
+GitHub release. The published v1.8.6 package remains the current download until
+the tagged source, build evidence, checksums, and release assets are complete.
+The candidate addresses visual-integration authorization, accent-insensitive
+search excerpts, no-op index work, Dutch v2 footer presentation, and the
+optional Codex adapter. See the candidate scope for the exact boundaries.
+
 ## Published package: v1.8.6
 
 [Download v1.8.6](https://github.com/CNTX-PROJECT/OPENCNTX/releases/tag/v1.8.6) ·

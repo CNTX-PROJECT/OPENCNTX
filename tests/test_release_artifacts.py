@@ -267,6 +267,7 @@ class ReleaseArtifactUnitTests(unittest.TestCase):
             "include pyproject.toml",
             "recursive-include docs *.md",
             "recursive-include examples *.json",
+            "recursive-include integrations *.json *.md *.py",
             "recursive-include src *.py",
             "recursive-include src/opencntx/schemas *.json",
             "recursive-include tests *.py",

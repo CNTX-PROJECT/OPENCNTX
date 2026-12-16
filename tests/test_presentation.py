@@ -5,6 +5,7 @@ import unittest
 
 from opencntx.knowledge import KnowledgeError, _canonical_json, _digest
 from opencntx.presentation import (
+    FOOTER_PRESENTATION,
     append_footer_once,
     presentation_footer,
     validate_host_presentation,
@@ -54,6 +55,27 @@ class PresentationTests(unittest.TestCase):
         self.assertIn("**Proposal:** not specified", text)
         with self.assertRaises(KnowledgeError):
             presentation_footer(envelope(), **BINDING, locale="unsupported")
+
+    def test_dutch_footer_localizes_labels_and_missing_values(self) -> None:
+        text = presentation_footer(envelope(), **BINDING, locale="nl")
+        localized = FOOTER_PRESENTATION["nl"]
+        labels = localized["labels"]
+        self.assertIn(f"**{labels['task_note']}:**", text)
+        self.assertIn(f"**{labels['status']}:** {localized['unknown']}", text)
+        self.assertIn(f"**{labels['now']}:** {localized['unknown']}", text)
+        self.assertIn(f"**{labels['thereafter']}:** {localized['unknown']}", text)
+        self.assertIn(f"**{labels['chat']}:** {localized['unavailable']}", text)
+        self.assertIn("**Tokens:** ≈1,2k", text)
+        self.assertIn(f"**{labels['model']}:** {localized['unknown']}", text)
+        self.assertIn(f"**{labels['proposal']}:** {localized['unspecified']}", text)
+
+    def test_v1_footer_rendering_keeps_english_labels(self) -> None:
+        from opencntx.knowledge import make_footer_contract, render_footer
+
+        contract = make_footer_contract(task_note="Work", status="Ready")
+        text = render_footer(contract)
+        self.assertIn("**Assignment:** Work", text)
+        self.assertIn("**Status:** Ready", text)
 
     def test_context_changes_and_unknown_fields_are_rejected(self) -> None:
         for key in BINDING:

@@ -21,7 +21,9 @@ from opencntx.visual_design import (
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def intent(*, refinement_round: int = 0) -> dict[str, object]:
+def intent(
+    *, refinement_round: int = 0, authority_state: str = "APPROVED_INTERNAL"
+) -> dict[str, object]:
     return build_visual_intent(
         surface_id="SITE-HOME",
         medium="WEB",
@@ -31,6 +33,7 @@ def intent(*, refinement_round: int = 0) -> dict[str, object]:
         required_states=["DEFAULT", "FOCUS_VISIBLE", "ERROR", "SUCCESS"],
         constraints=["No remote font", "No tracker", "Semantic text fallback"],
         accessibility_targets=["WCAG_2_2_AA", "KEYBOARD", "REDUCED_MOTION"],
+        authority_state=authority_state,
         refinement_round=refinement_round,
     )
 

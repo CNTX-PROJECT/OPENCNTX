@@ -8,6 +8,7 @@ import re
 import shutil
 import sqlite3
 import tempfile
+import unicodedata
 from contextlib import closing, nullcontext
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -52,6 +53,7 @@ MAX_JSON_ITEMS = 2_048
 MAX_JSON_DEPTH = 20
 TOKEN_ESTIMATE_DIVISOR = 4
 DEFAULT_SNIPPET_CHARS = 600
+DIACRITIC_MARKS_RE = re.compile(r"[\u0300-\u036f]+")
 SEARCH_COLUMNS = (
     "doc_id",
     "path",
@@ -1055,14 +1057,16 @@ def _matched_rows(
 def _score_document(
     document: SearchDocument, terms: list[str]
 ) -> tuple[int, list[str], dict[str, int]]:
+    folded_terms = [_fold_search_text(term) for term in terms]
     fields = {
-        "path": document.path.casefold(),
-        "title": document.title.casefold(),
-        "heading": document.headings.casefold(),
-        "identifier": document.identifiers.casefold(),
-        "json_path": document.json_paths.casefold(),
-        "json_value": document.json_values.casefold(),
+        "path": _fold_search_text(document.path),
+        "title": _fold_search_text(document.title),
+        "heading": _fold_search_text(document.headings),
+        "identifier": _fold_search_text(document.identifiers),
+        "json_path": _fold_search_text(document.json_paths),
+        "json_value": _fold_search_text(document.json_values),
     }
+    identifier_tokens = set(TOKEN_PATTERN.findall(fields["identifier"]))
     score = 1
     reasons: set[str] = set()
     components: dict[str, int] = {}
@@ -1074,9 +1078,9 @@ def _score_document(
         "json_path": 30,
         "json_value": 20,
     }
-    for term in terms:
+    for term in folded_terms:
         for field, value in fields.items():
-            exact_identifier = field == "identifier" and term in TOKEN_PATTERN.findall(value)
+            exact_identifier = field == "identifier" and term in identifier_tokens
             if term == value or exact_identifier:
                 score += weights[field] * 5
                 reasons.add(f"exact_{field}")
@@ -1085,7 +1089,8 @@ def _score_document(
                 score += weights[field]
                 reasons.add(f"{field}_term")
                 components[field] = components.get(field, 0) + weights[field]
-    if document.body and any(term in document.body.casefold() for term in terms):
+    folded_body = _fold_search_text(document.body)
+    if folded_body and any(term in folded_body for term in folded_terms):
         score += 10
         reasons.add("body_term")
         components["body"] = 10
@@ -1096,16 +1101,23 @@ def _token_estimate(text: str) -> int:
     return max(1, (len(text) + TOKEN_ESTIMATE_DIVISOR - 1) // TOKEN_ESTIMATE_DIVISOR)
 
 
+def _fold_search_text(text: str) -> str:
+    """Match SQLite's accent-insensitive tokenizer while retaining source text."""
+    return DIACRITIC_MARKS_RE.sub("", unicodedata.normalize("NFD", text.casefold()))
+
+
 def _snippet(text: str, terms: list[str], max_chars: int) -> tuple[str, int, int]:
-    lowered = text.casefold()
-    positions = [position for term in terms if (position := lowered.find(term)) >= 0]
+    lowered = _fold_search_text(text)
+    folded_terms = [_fold_search_text(term) for term in terms]
+    positions = [position for term in folded_terms if (position := lowered.find(term)) >= 0]
     folded_position = min(positions) if positions else 0
     position = 0
     folded_offset = 0
     for position, character in enumerate(text):
-        if folded_offset >= folded_position:
+        next_offset = folded_offset + len(_fold_search_text(character))
+        if next_offset > folded_position:
             break
-        folded_offset += len(character.casefold())
+        folded_offset = next_offset
     line_start_offset = text.rfind("\n", 0, position) + 1
     heading_offset = line_start_offset
     for match in re.finditer(r"^#{1,6}\s+.+$", text[:line_start_offset], flags=re.MULTILINE):

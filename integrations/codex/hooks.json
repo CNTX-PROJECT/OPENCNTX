@@ -1,0 +1,19 @@
+{
+  "description": "OPENCNTX prompt guidance for the smart footer and Visual Artist in Codex CLI and Desktop.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"<CODEX_HOME>/hooks/opencntx_footer.py\" submit",
+            "commandWindows": "py -3 \"<CODEX_HOME>\\hooks\\opencntx_footer.py\" submit",
+            "statusMessage": "Applying OPENCNTX presentation guidance",
+            "timeout": 3,
+            "additionalContextLimit": 800
+          }
+        ]
+      }
+    ]
+  }
+}

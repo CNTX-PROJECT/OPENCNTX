@@ -1187,40 +1187,63 @@ def make_footer_contract_from_host_envelope(
     )
 
 
-def render_footer(contract: Mapping[str, Any]) -> str:
+def render_footer(contract: Mapping[str, Any], *, labels: Mapping[str, str] | None = None) -> str:
     required = set(make_footer_contract().keys())
     if set(contract) != required:
         raise KnowledgeError("Footer contract fields differ from ocx-footer-contract-v1.")
     basis = {key: value for key, value in contract.items() if key != "contract_digest"}
     if contract["contract_digest"] != _digest(_canonical_json(basis)):
         raise KnowledgeError("Footer contract digest does not match its content.")
+    field_labels = {
+        "task_note": "Assignment",
+        "status": "Status",
+        "now": "Now",
+        "thereafter": "Then",
+        "chat": "Chat",
+        "tokens": "Tokens",
+        "model": "Model",
+        "proposal": "Proposal",
+    }
+    if labels is not None:
+        if set(labels) != set(field_labels):
+            raise KnowledgeError("Footer presentation labels are incomplete or unsupported.")
+        field_labels = {}
+        for key, label in labels.items():
+            field_labels[key] = _text(label, f"{key} label", 40)
     if contract["profile"] == "exact":
         return json.dumps(dict(contract), ensure_ascii=False, sort_keys=True, indent=2) + "\n"
     lines = [
         "---",
         "",
-        f"**Assignment:** {contract['task_note']}",
-        f"**Status:** {contract['status']}",
-        f"**Now:** {contract['now']}",
-        f"**Then:** {contract['thereafter']}",
+        f"**{field_labels['task_note']}:** {contract['task_note']}",
+        f"**{field_labels['status']}:** {contract['status']}",
+        f"**{field_labels['now']}:** {contract['now']}",
+        f"**{field_labels['thereafter']}:** {contract['thereafter']}",
         "",
         "---",
         "",
         (
-            f"**Chat:** {contract['chat']} · **Tokens:** {contract['tokens']} · "
-            f"**Model:** {contract['model']} · **Proposal:** {contract['proposal']}"
+            f"**{field_labels['chat']}:** {contract['chat']} · "
+            f"**{field_labels['tokens']}:** {contract['tokens']} · "
+            f"**{field_labels['model']}:** {contract['model']} · "
+            f"**{field_labels['proposal']}:** {contract['proposal']}"
         ),
         "",
     ]
     if contract["profile"] == "plain":
         lines = [
             "---",
-            f"Assignment: {contract['task_note']}",
-            f"Status: {contract['status']}",
-            f"Now: {contract['now']}",
-            f"Then: {contract['thereafter']}",
+            f"{field_labels['task_note']}: {contract['task_note']}",
+            f"{field_labels['status']}: {contract['status']}",
+            f"{field_labels['now']}: {contract['now']}",
+            f"{field_labels['thereafter']}: {contract['thereafter']}",
             "---",
-            f"Chat: {contract['chat']} · Tokens: {contract['tokens']} · Model: {contract['model']} · Proposal: {contract['proposal']}",
+            (
+                f"{field_labels['chat']}: {contract['chat']} · "
+                f"{field_labels['tokens']}: {contract['tokens']} · "
+                f"{field_labels['model']}: {contract['model']} · "
+                f"{field_labels['proposal']}: {contract['proposal']}"
+            ),
             "",
         ]
     return "\n".join(lines)

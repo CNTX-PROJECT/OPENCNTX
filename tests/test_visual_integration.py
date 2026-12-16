@@ -64,6 +64,17 @@ class VisualIntegrationTests(unittest.TestCase):
             apply_visual_integration(self.root, self.plan, self.brief, self.review)
         self.assertTrue(self.source.read_bytes().endswith(b"new work"))
 
+    def test_not_authorized_intent_cannot_be_applied_even_with_approved_review(self) -> None:
+        from tests.test_visual_design import intent
+
+        brief = intent(authority_state="NOT_AUTHORIZED")
+        plan = preview_visual_integration(self.root, self.source.name, brief)
+        review = build_visual_review(brief, human_review_status="APPROVED")
+        with self.assertRaisesRegex(KnowledgeError, "authorized intent"):
+            apply_visual_integration(self.root, plan, brief, review)
+        self.assertEqual(self.source.read_bytes(), self.before)
+        self.assertFalse((self.root / ".opencntx" / "visual-integrations").exists())
+
     def test_rollback_never_overwrites_new_user_work(self) -> None:
         apply_visual_integration(self.root, self.plan, self.brief, self.review)
         self.source.write_bytes(self.source.read_bytes() + b"new user work")
