@@ -4,7 +4,7 @@
 
 **Keep your project knowledge. Give AI just what it needs.**
 
-Local first · Any model · Your files, your decisions · **[Download v1.8.6](https://github.com/CNTX-PROJECT/OPENCNTX/releases/tag/v1.8.6)**
+Local first · Any model · Your files, your decisions · **[Download v1.8.7](https://github.com/CNTX-PROJECT/OPENCNTX/releases/tag/v1.8.7)**
 
 [Get started](docs/start-here.md) · [Documentation](docs/README.md) · [Roadmap](docs/roadmap.md) · [Releases](docs/releases.md) · [Support](SUPPORT.md)
 
@@ -33,10 +33,12 @@ GitHub holds only committed and pushed files; keep separate backups for untracke
 3. **Work and check:** you or your AI tool perform the task and verify the result.
 4. **Save and continue:** record evidence and preserve the next step.
 
-OPENCNTX packages and verifies files. The current release also provides a local knowledge
-layer for hierarchical sources, full-text search, typed links, explainable
-results, technique memory, safe adoption and provider-neutral footers. See the [knowledge layer
-guide](docs/knowledge-layer.md). It does not run an AI or interpret chat intent. Version 1.8.5 adds optional compact search output. The [release scope](docs/release-1.8.5.md) records its delivered behavior and original qualification limits.
+OPENCNTX packages and verifies files. Its local knowledge layer supports hierarchical sources,
+full-text search, typed links, technique memory, safe adoption and provider-neutral footers.
+Version 1.8.7 improves no-op indexing, accent-insensitive search, visual authorization,
+Dutch v2 footer labels and an optional Codex adapter around the unchanged provider-neutral core.
+See the [knowledge layer guide](docs/knowledge-layer.md). Version 1.8.5 added compact search
+output, with its original limits in the [release scope](docs/release-1.8.5.md).
 
 ## Small fix or mega project?
 

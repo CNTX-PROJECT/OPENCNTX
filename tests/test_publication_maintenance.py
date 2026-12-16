@@ -190,13 +190,14 @@ status = "local-candidate"
             result = inspect_maintenance(root)
             self.assertEqual("RELEASE_RUNTIME_ALIGNED_MAINTENANCE", result["result"])
             self.assertFalse(result["artifact_equivalence_claimed"])
-        self.assertEqual(12, inspect_current_version_surfaces(root)["surface_count"])
+        self.assertEqual(15, inspect_current_version_surfaces(root)["surface_count"])
 
     def test_newer_stable_tag_blocks_stale_maintenance(self) -> None:
         from publication_maintenance import inspect_maintenance
         from release_version_gate import ReleaseVersionError, StableVersion
 
         root = Path(__file__).resolve().parents[1]
+        current_version = _module._project_version(root)
         real_git = _module._git
 
         def clean_git(repository: Path, *arguments: str) -> str:
@@ -206,7 +207,7 @@ status = "local-candidate"
 
         with (
             patch("publication_maintenance._git", side_effect=clean_git),
-            patch("publication_maintenance._project_version", return_value=StableVersion.parse("1.8.6")),
+            patch("publication_maintenance._project_version", return_value=current_version),
             patch(
                 "publication_maintenance._stable_tags",
                 return_value={StableVersion.parse("9.9.9"): "v9.9.9"},
@@ -217,8 +218,10 @@ status = "local-candidate"
 
     def test_runtime_diff_blocks_a_same_version_maintenance_claim(self) -> None:
         from publication_maintenance import inspect_maintenance
-        from release_version_gate import ReleaseVersionError, StableVersion
+        from release_version_gate import ReleaseVersionError
 
+        root = Path(__file__).resolve().parents[1]
+        current_version = _module._project_version(root)
         real_git = _module._git
 
         def changed_runtime(root: Path, *args: str) -> str:
@@ -230,10 +233,10 @@ status = "local-candidate"
 
         with (
             patch("publication_maintenance._git", side_effect=changed_runtime),
-            patch("publication_maintenance._project_version", return_value=StableVersion.parse("1.8.6")),
+            patch("publication_maintenance._project_version", return_value=current_version),
             self.assertRaisesRegex(ReleaseVersionError, "runtime or packaging"),
         ):
-            inspect_maintenance(Path(__file__).resolve().parents[1])
+            inspect_maintenance(root)
 
 
 if __name__ == "__main__":

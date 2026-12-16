@@ -35,9 +35,8 @@ owner attention rather than a partial success.
 ## Artifacts
 
 The regular release provides a wheel, source distribution, `SHA256SUMS` and
-`BUILD-RECORD.json`. The [publication record](publication.json) pins all four
-hashes, the release ID, tag commit and exact v1.8.5 rollback wheel. The wheel
-SHA-256 is
+`BUILD-RECORD.json`. Its immutable [SHA256SUMS asset](https://github.com/CNTX-PROJECT/OPENCNTX/releases/download/v1.8.6/SHA256SUMS)
+pins the original release-file hashes. The wheel SHA-256 is
 `47c96b399373a6ac7f16f3af9bff92a2546a8749376c88cced2b0e8c86e61633`.
 
 The build record is an unsigned local record, not a signed publisher identity.

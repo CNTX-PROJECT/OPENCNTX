@@ -10,7 +10,7 @@ The underlying 1.8.4 engine, managed installer and durable formats are retained.
 
 ## Artifact and validation scope
 
-The regular immutable release is tagged `v1.8.5` at commit `734ad894e20a34013f155ba8e7d3172cedd24c2e`. It provides a wheel, source distribution, SHA256SUMS and BUILD-RECORD.json. [Publication identities](publication.json) pins their hashes.
+The regular immutable release is tagged `v1.8.5` at commit `734ad894e20a34013f155ba8e7d3172cedd24c2e`. It provides a wheel, source distribution, SHA256SUMS and BUILD-RECORD.json. The immutable [SHA256SUMS asset](https://github.com/CNTX-PROJECT/OPENCNTX/releases/download/v1.8.5/SHA256SUMS) pins their original hashes.
 
 The original build ran 45 targeted source tests, six installed-wheel checks and 11 managed transitions against the original 1.8.4 wheel on Ubuntu/Python 3.12. Full cross-platform qualification, live-vault operation and provider-token savings were not established by that build. Later maintenance CI describes its own source commit, not a replacement of the released artifacts.
 
