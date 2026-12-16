@@ -41,7 +41,7 @@ class ReleaseArtifactUnitTests(unittest.TestCase):
         return record
 
     def test_exact_build_toolchain_is_accepted(self) -> None:
-        versions = {"build": "1.3.0", "setuptools": "83.0.0"}
+        versions = {"build": "1.3.0", "setuptools": "84.1.0"}
         with mock.patch.object(
             release_artifacts.importlib.metadata,
             "version",
@@ -54,7 +54,7 @@ class ReleaseArtifactUnitTests(unittest.TestCase):
             ("setuptools", "80.9.0"),
             ("build", "1.2.2"),
         ):
-            versions = {"build": "1.3.0", "setuptools": "83.0.0"}
+            versions = {"build": "1.3.0", "setuptools": "84.1.0"}
             versions[distribution] = actual_version
             with (
                 self.subTest(distribution=distribution),

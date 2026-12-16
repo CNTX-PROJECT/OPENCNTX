@@ -26,7 +26,7 @@ CHECKSUMS_NAME = "SHA256SUMS"
 RECORD_NAME = "BUILD-RECORD.json"
 RECORD_SCHEMA = "opencntx-build-record-v1"
 BUILD_FRONTEND = "build==1.3.0"
-BUILD_BACKEND = "setuptools==83.0.0"
+BUILD_BACKEND = "setuptools==84.1.0"
 MAX_ARCHIVE_MEMBER_BYTES = 25 * 1024 * 1024
 MAX_ARCHIVE_TOTAL_BYTES = 100 * 1024 * 1024
 
@@ -38,7 +38,7 @@ class ReleaseArtifactError(Exception):
 def _validate_build_toolchain() -> None:
     for distribution, expected_version in (
         ("build", "1.3.0"),
-        ("setuptools", "83.0.0"),
+        ("setuptools", "84.1.0"),
     ):
         try:
             actual_version = importlib.metadata.version(distribution)

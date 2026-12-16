@@ -34,7 +34,7 @@ GitHub Release are published.
 Pinned toolchain:
 
 ```text
-python -m pip install --disable-pip-version-check build==1.3.0 setuptools==83.0.0
+python -m pip install --disable-pip-version-check build==1.3.0 setuptools==84.1.0
 ```
 
 PowerShell:
@@ -49,7 +49,7 @@ python tools/release_artifacts.py verify --directory dist --expected-version 1.8
 Linux:
 
 ```sh
-python3 -m pip install --disable-pip-version-check build==1.3.0 setuptools==83.0.0
+python3 -m pip install --disable-pip-version-check build==1.3.0 setuptools==84.1.0
 commit="$(git rev-parse HEAD)"
 tree="$(git rev-parse 'HEAD^{tree}')"
 python3 tools/release_artifacts.py build --repository . --output dist --expected-commit "$commit" --expected-tree "$tree"
