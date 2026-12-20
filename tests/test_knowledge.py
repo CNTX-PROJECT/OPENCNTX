@@ -11,16 +11,13 @@ from pathlib import Path
 from opencntx.knowledge import (
     KnowledgeError,
     build_adoption_manifest,
-    build_index,
     list_techniques,
     load_footer_envelope,
-    load_index,
     make_footer_contract,
     make_footer_contract_from_host_envelope,
     make_technique_card,
     render_footer,
     save_technique,
-    search_index,
     write_adoption_manifest,
 )
 from opencntx.presentation import FOOTER_PRESENTATION
@@ -58,7 +55,7 @@ def run_knowledge_cli(arguments: list[str], *, cwd: Path) -> tuple[int, str, str
     return result, stdout.getvalue(), stderr.getvalue()
 
 
-class KnowledgeIndexTests(unittest.TestCase):
+class KnowledgeWorkflowTests(unittest.TestCase):
     def _project(self) -> Path:
         temporary = Path(tempfile.mkdtemp(prefix="opencntx-knowledge-"))
         (temporary / "main").mkdir()
@@ -76,41 +73,6 @@ class KnowledgeIndexTests(unittest.TestCase):
         )
         return temporary
 
-    def test_build_and_search_are_deterministic_and_hierarchical(self) -> None:
-        root = self._project()
-        try:
-            first = build_index(root)
-            second = build_index(root)
-            self.assertEqual(first, second)
-            by_path = {node["path"]: node for node in first["nodes"]}
-            self.assertEqual(by_path["main/child.md"]["parent_id"], by_path["main.md"]["ocx_id"])
-            self.assertEqual(first["links"][0]["reason"], "resolved")
-            result = search_index(
-                load_index(root / ".opencntx" / "index-v1.json"), "technique", max_bytes=1
-            )
-            self.assertEqual(result["format"], "ocx-search-result-v1")
-            self.assertIn(result["results"][0]["state"], {"loaded", "skipped"})
-            self.assertTrue(result["result_digest"])
-        finally:
-            import shutil
-
-            shutil.rmtree(root)
-
-    def test_tampered_index_fails_closed(self) -> None:
-        root = self._project()
-        try:
-            build_index(root)
-            path = root / ".opencntx" / "index-v1.json"
-            value = json.loads(path.read_text(encoding="utf-8"))
-            value["nodes"][0]["title"] = "changed"
-            path.write_text(json.dumps(value), encoding="utf-8")
-            with self.assertRaises(KnowledgeError):
-                load_index(path)
-        finally:
-            import shutil
-
-            shutil.rmtree(root)
-
     def test_techniques_and_adoption_are_explicit_and_digest_bound(self) -> None:
         root = self._project()
         try:
@@ -120,7 +82,7 @@ class KnowledgeIndexTests(unittest.TestCase):
                 trigger="A source must be found quickly",
                 preconditions=["The index is current"],
                 steps=["Build the index", "Search exact terms", "Inspect the reason codes"],
-                tools=["opencntx knowledge index"],
+                tools=["qmd search"],
                 risks=["A stale index may omit a changed source"],
                 outputs=["A bounded result manifest"],
                 source_digests=[hashlib.sha256((root / "main.md").read_bytes()).hexdigest()],
@@ -236,29 +198,9 @@ class KnowledgeIndexTests(unittest.TestCase):
         contract = make_footer_contract_from_host_envelope(unavailable)
         self.assertIn("not measured", render_footer(contract))
 
-    def test_cli_knowledge_routes_cover_build_search_technique_adoption_and_footer(self) -> None:
+    def test_cli_knowledge_routes_cover_technique_adoption_and_footer(self) -> None:
         root = self._project()
         try:
-            built = run_knowledge_cli(
-                ["knowledge", "index", "build", "--root", str(root)], cwd=root
-            )
-            self.assertEqual(built[0], 0, built[2])
-            self.assertEqual(json.loads(built[1])["status"], "INDEX_BUILT")
-
-            searched = run_knowledge_cli(
-                [
-                    "knowledge",
-                    "index",
-                    "search",
-                    "technique",
-                    "--index",
-                    str(root / ".opencntx" / "index-v1.json"),
-                ],
-                cwd=root,
-            )
-            self.assertEqual(searched[0], 0, searched[2])
-            self.assertEqual(json.loads(searched[1])["format"], "ocx-search-result-v1")
-
             card = make_technique_card(
                 technique_id="cli-technique",
                 name="CLI technique",
@@ -356,22 +298,6 @@ class KnowledgeIndexTests(unittest.TestCase):
     def test_validation_limits_links_adoption_kinds_and_footer_integrity(self) -> None:
         root = self._project()
         try:
-            with self.assertRaises(KnowledgeError):
-                build_index(root, max_files=0)
-            with self.assertRaises(KnowledgeError):
-                build_index(root, max_depth=1)
-            with self.assertRaises(KnowledgeError):
-                build_index(root, max_bytes=1)
-            index = build_index(root)
-            with self.assertRaises(KnowledgeError):
-                search_index(index, "!!!")
-            with self.assertRaises(KnowledgeError):
-                search_index(index, "main", max_results=0)
-            with self.assertRaises(KnowledgeError):
-                search_index(index, "main", max_bytes=0)
-            with self.assertRaises(KnowledgeError):
-                load_index(root / "missing-index.json")
-
             card = make_technique_card(
                 technique_id="validation",
                 name="Validation",
@@ -461,25 +387,29 @@ class KnowledgeIndexTests(unittest.TestCase):
 
             shutil.rmtree(root)
 
-    def test_links_cover_wiki_external_unresolved_and_contains_cycles(self) -> None:
+    def test_adoption_reports_unresolved_links_and_cycles(self) -> None:
         with tempfile.TemporaryDirectory(prefix="opencntx-links-") as temporary_directory:
             root = Path(temporary_directory)
             (root / "a.md").write_text(
                 "# A\n\nRequires: [[b|B]] and [missing](missing.md).\nExternal [web](https://example.com).\n",
                 encoding="utf-8",
             )
-            (root / "b.md").write_text("# B\n\after stable heading.\n", encoding="utf-8")
-            index = build_index(root)
-            self.assertEqual(len(index["links"]), 2)
-            self.assertIn("unresolved_target", {link["reason"] for link in index["links"]})
-            self.assertIn("requires", {link["relation"] for link in index["links"]})
+            (root / "b.md").write_text("# B\n\nafter stable heading.\n", encoding="utf-8")
+            manifest = build_adoption_manifest(root)
+            self.assertIn(
+                "UNRESOLVED_LINK",
+                {finding["code"] for finding in manifest["audit"]["findings"]},
+            )
 
             cycle_root = root / "cycle"
             cycle_root.mkdir()
             (cycle_root / "a.md").write_text("# A\nContains: [B](b.md).\n", encoding="utf-8")
             (cycle_root / "b.md").write_text("# B\nContains: [A](a.md).\n", encoding="utf-8")
-            with self.assertRaises(KnowledgeError):
-                build_index(cycle_root)
+            cyclic = build_adoption_manifest(cycle_root)
+            self.assertIn(
+                "CONTAINS_CYCLE",
+                {finding["code"] for finding in cyclic["audit"]["findings"]},
+            )
 
 
 if __name__ == "__main__":

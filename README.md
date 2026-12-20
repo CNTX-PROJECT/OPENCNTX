@@ -33,12 +33,11 @@ GitHub holds only committed and pushed files; keep separate backups for untracke
 3. **Work and check:** you or your AI tool perform the task and verify the result.
 4. **Save and continue:** record evidence and preserve the next step.
 
-OPENCNTX packages and verifies files. Its local knowledge layer supports hierarchical sources,
-full-text search, typed links, technique memory, safe adoption and provider-neutral footers.
-Version 1.8.7 improves no-op indexing, accent-insensitive search, visual authorization,
-Dutch v2 footer labels and an optional Codex adapter around the unchanged provider-neutral core.
-See the [knowledge layer guide](docs/knowledge-layer.md). Version 1.8.5 added compact search
-output, with its original limits in the [release scope](docs/release-1.8.5.md).
+OPENCNTX selects, packages, and verifies project files. Use `rg` for exact code
+search and QMD for keyword or semantic retrieval across notes. QMD is a separate
+tool; OPENCNTX does not include its models, index, MCP server, or Node runtime.
+The [one-off migration](docs/migrate-to-qmd.md) removes obsolete local search
+files and shows the direct QMD setup.
 
 ## Small fix or mega project?
 

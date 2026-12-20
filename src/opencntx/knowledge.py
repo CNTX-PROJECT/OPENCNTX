@@ -1,9 +1,4 @@
-"""Local, deterministic knowledge indexing and presentation contracts.
-
-The 1.8.0 knowledge layer deliberately uses ordinary Markdown/JSON metadata,
-stable SHA-256 identities and bounded exact-first search. It never embeds,
-uploads, executes, or rewrites a user's source files.
-"""
+"""Local knowledge-adoption and presentation contracts."""
 
 from __future__ import annotations
 
@@ -22,17 +17,13 @@ from .knowledge_io import (
     MAX_SCAN_ENTRIES,
     KnowledgeError,
     bounded_read,
-    check_delivery,
     is_link_or_reparse,
     raise_walk_error,
     safe_path,
-    validate_output_paths,
 )
 
-INDEX_FORMAT = "ocx-index-v1"
 SOURCE_NODE_FORMAT = "ocx-source-node-v1"
 LINK_MANIFEST_FORMAT = "ocx-link-manifest-v1"
-SEARCH_RESULT_FORMAT = "ocx-search-result-v1"
 TECHNIQUE_FORMAT = "ocx-technique-card-v1"
 ADOPTION_FORMAT = "ocx-project-adoption-v1"
 FOOTER_FORMAT = "ocx-footer-contract-v1"
@@ -79,7 +70,6 @@ RELATIONS = frozenset(
     {"contains", "requires", "supports", "history_of", "supersedes", "verify_live", "references"}
 )
 VERIFICATION_STATES = frozenset({"PROVEN", "STALE", "PROPOSED"})
-TOKEN_PATTERN = re.compile(r"[\w-]+", re.UNICODE)
 MARKDOWN_LINK = re.compile(r"!??\[([^\]]+)\]\(([^)]+)\)")
 WIKI_LINK = re.compile(r"\[\[([^\]|#]+)(?:#([^\]|]+))?(?:\|[^\]]+)?\]\]")
 HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*$", re.MULTILINE)
@@ -346,233 +336,6 @@ def _atomic_json(path: Path, value: Mapping[str, Any]) -> None:
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
-
-
-def build_index(
-    root: Path,
-    *,
-    output: Path | None = None,
-    max_files: int = 10_000,
-    max_bytes: int = 25_000_000,
-    max_depth: int = 32,
-    _snapshot: list[tuple[str, str, int, str]] | None = None,
-    _publish: bool = True,
-) -> dict[str, Any]:
-    """Build a deterministic index without changing any source file."""
-    if any(
-        isinstance(value, bool) or not isinstance(value, int) or value <= 0
-        for value in (max_files, max_bytes, max_depth)
-    ):
-        raise KnowledgeError("Index budgets must be positive integers.")
-    selected_root = _root(root)
-    root_id = _root_id(selected_root)
-    records = _snapshot
-    if records is None:
-        records = []
-        remaining = max_bytes
-        for path in _source_paths(selected_root, max_files, max_depth):
-            relative = _relative(selected_root, path)
-            data = bounded_read(selected_root, relative, remaining)
-            remaining -= len(data)
-            try:
-                text, _encoding = _decode_text(data)
-            except UnicodeDecodeError:
-                text = ""
-            records.append((relative, _digest(data), len(data), text))
-    nodes: list[dict[str, Any]] = []
-    texts: dict[str, str] = {}
-    total_bytes = 0
-    for relative, digest, size, text in records:
-        total_bytes += size
-        if total_bytes > max_bytes or len(nodes) >= max_files:
-            raise KnowledgeError("Index snapshot exceeds its source budget.")
-        preview, headings = _summary(text)
-        nodes.append(
-            {
-                "format": SOURCE_NODE_FORMAT,
-                "format_version": 1,
-                "ocx_id": _node_id(root_id, relative),
-                "root_id": root_id,
-                "parent_id": None,
-                "path": relative,
-                "depth": len(PurePosixPath(relative).parts),
-                "digest": digest,
-                "bytes": size,
-                "title": headings[0] if headings else PurePosixPath(relative).stem,
-                "headings": headings,
-                "summary": preview,
-                "privacy": "PRIVATE",
-                "freshness": "CURRENT",
-                "load_policy": "ON_DEMAND",
-            }
-        )
-        texts[relative] = text
-    nodes.sort(key=lambda node: node["path"])
-    by_path = {node["path"]: node["ocx_id"] for node in nodes}
-    for node in nodes:
-        node["parent_id"] = _parent_id(node["path"], by_path, root_id)
-    links = _links(nodes, texts)
-    _cycle_check(nodes, links)
-    basis: dict[str, Any] = {
-        "format": INDEX_FORMAT,
-        "format_version": 1,
-        "root_id": root_id,
-        "root_path_digest": _digest(str(selected_root).casefold().encode("utf-8")),
-        "budgets": {"max_files": max_files, "max_bytes": max_bytes, "max_depth": max_depth},
-        "nodes": nodes,
-        "links": links,
-        "stats": {
-            "files": len(nodes),
-            "bytes": total_bytes,
-            "unresolved_links": sum(link["target_id"] is None for link in links),
-        },
-    }
-    result = basis | {"index_digest": _digest(_canonical_json(basis))}
-    destination = validate_output_paths(
-        selected_root,
-        [output or selected_root / ".opencntx" / "index-v1.json"],
-        source_paths=[selected_root / relative for relative, _digest_value, _size, _text in records],
-        replaceable_paths=[
-            selected_root / ".opencntx" / "index-v1.json",
-            output or selected_root / ".opencntx" / "index-v1.json",
-        ],
-        reserved_paths=[
-            selected_root / ".opencntx" / "adoption-v1.json",
-            selected_root / ".opencntx" / "catalog.sqlite",
-            selected_root / ".opencntx" / "search-v2.json",
-            selected_root / ".opencntx" / "search-v2.sqlite",
-        ],
-    )[0]
-    if _publish and (
-        not destination.is_file() or destination.read_bytes() != _canonical_json(result)
-    ):
-        _atomic_json(destination, result)
-    return result
-
-
-def _validate_index(value: Mapping[str, Any]) -> dict[str, Any]:
-    if value.get("format") != INDEX_FORMAT or value.get("format_version") != 1:
-        raise KnowledgeError("Unsupported or invalid OCX index format.")
-    digest = value.get("index_digest")
-    basis = {key: item for key, item in value.items() if key != "index_digest"}
-    if not isinstance(digest, str) or digest != _digest(_canonical_json(basis)):
-        raise KnowledgeError("OCX index digest does not match its content.")
-    nodes = value.get("nodes")
-    links = value.get("links")
-    if not isinstance(nodes, list) or not isinstance(links, list):
-        raise KnowledgeError("OCX index nodes or links are invalid.")
-    return dict(value)
-
-
-def load_index(path: Path) -> dict[str, Any]:
-    try:
-        value = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise KnowledgeError(f"OCX index cannot be read: {path}") from exc
-    if not isinstance(value, dict):
-        raise KnowledgeError("OCX index must be one JSON object.")
-    return _validate_index(value)
-
-
-def _query_terms(query: str) -> list[str]:
-    selected = _text(query, "query", 500).casefold()
-    terms = list(dict.fromkeys(TOKEN_PATTERN.findall(selected)))
-    if not terms:
-        raise KnowledgeError("query must contain searchable terms.")
-    return terms
-
-
-def _score(node: Mapping[str, Any], terms: list[str]) -> tuple[int, list[str], dict[str, int]]:
-    path = str(node["path"]).casefold()
-    title = str(node["title"]).casefold()
-    headings = " ".join(str(item) for item in node.get("headings", [])).casefold()
-    summary = str(node.get("summary", "")).casefold()
-    score = 0
-    reasons: list[str] = []
-    components: dict[str, int] = {}
-    for term in terms:
-        if term in path:
-            components["path"] = components.get("path", 0) + 100
-            score += 100
-            reasons.append("exact_path")
-        if term in title:
-            components["title"] = components.get("title", 0) + 60
-            score += 60
-            reasons.append("title_term")
-        if term in headings:
-            components["heading"] = components.get("heading", 0) + 30
-            score += 30
-            reasons.append("heading_term")
-        if term in summary:
-            components["summary"] = components.get("summary", 0) + 10
-            score += 10
-            reasons.append("summary_term")
-    return score, sorted(set(reasons)), components
-
-
-def search_index(
-    index: Mapping[str, Any],
-    query: str,
-    *,
-    max_results: int = 20,
-    max_bytes: int = 100_000,
-) -> dict[str, Any]:
-    """Return deterministic, explainable search and bounded load states."""
-    selected = _validate_index(index)
-    if (
-        isinstance(max_results, bool)
-        or not isinstance(max_results, int)
-        or not 0 < max_results <= 1_000
-    ):
-        raise KnowledgeError("max_results must be between 1 and 1000.")
-    if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes <= 0:
-        raise KnowledgeError("max_bytes must be a positive integer.")
-    terms = _query_terms(query)
-    scored = []
-    for node in selected["nodes"]:
-        score, reasons, components = _score(node, terms)
-        if score:
-            scored.append((score, node, reasons, components))
-    scored.sort(key=lambda item: (-item[0], item[1]["path"], item[1]["ocx_id"]))
-    results: list[dict[str, Any]] = []
-    loaded_bytes = 0
-    for score, node, reasons, components in scored[:max_results]:
-        size = int(node["bytes"])
-        if loaded_bytes + size <= max_bytes:
-            state = "loaded"
-            loaded_bytes += size
-        else:
-            state = "referenced" if results else "skipped"
-        results.append(
-            {
-                "ocx_id": node["ocx_id"],
-                "path": node["path"],
-                "title": node["title"],
-                "score": score,
-                "score_components": components,
-                "reason_codes": reasons,
-                "bytes": size,
-                "state": state,
-            }
-        )
-    skipped_bytes = sum(item["bytes"] for item in results if item["state"] == "skipped")
-    referenced_bytes = sum(item["bytes"] for item in results if item["state"] == "referenced")
-    basis = {
-        "format": SEARCH_RESULT_FORMAT,
-        "format_version": 1,
-        "index_digest": selected["index_digest"],
-        "query": query,
-        "query_terms": terms,
-        "budgets": {"max_results": max_results, "max_bytes": max_bytes},
-        "results": results,
-        "loaded_bytes": loaded_bytes,
-        "referenced_bytes": referenced_bytes,
-        "skipped_bytes": skipped_bytes,
-    }
-    check_delivery(
-        "search-result.json", json.dumps(basis, ensure_ascii=False), _digest(_canonical_json(basis))
-    )
-    return basis | {"result_digest": _digest(_canonical_json(basis))}
 
 
 def _technique_basis(card: Mapping[str, Any], *, legacy_read: bool = False) -> dict[str, Any]:
@@ -847,9 +610,7 @@ def build_adoption_manifest(root: Path, *, max_files: int = 5_000) -> dict[str, 
     for path in sorted(set(candidates), key=lambda item: _relative(selected_root, item)):
         relative = _relative(selected_root, path)
         if relative in {
-            ".opencntx/index-v1.json",
             ".opencntx/adoption-v1.json",
-            ".opencntx/search-v2.json",
         } or relative.startswith(".opencntx/latest/"):
             continue
         if relative.startswith(".opencntx/transactions/"):

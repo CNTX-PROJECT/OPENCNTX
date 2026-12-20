@@ -120,8 +120,9 @@ New-process help/version medians stayed around 225–228 ms. No lazy-import
 rewrite or universal latency, memory, token or cost improvement is claimed.
 
 Raw samples: [1.8.3 baseline](evidence/1.8.4/benchmark-1.8.3.json) and
-[1.8.4 candidate](evidence/1.8.4/benchmark-1.8.4.json). Reproduce with
-`tools/release_184_benchmark.py --source SOURCE_CHECKOUT --output REPORT.json`.
+[1.8.4 candidate](evidence/1.8.4/benchmark-1.8.4.json). The one-off harness
+was retired in v2.0 when OPENCNTX search was removed; the original samples
+remain historical evidence.
 
 ### Host qualification boundary
 

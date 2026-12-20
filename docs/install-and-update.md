@@ -122,8 +122,8 @@ Inspect `NEW_HEALTHY`, `OLD_RESTORED` or `RECOVERY_REQUIRED`. A journal or match
 
 ```text
 opencntx --version
-opencntx knowledge index build --root "PROJECT_PATH"
-opencntx preview-search "your query" --root "PROJECT_PATH" --compact --delivery-report
+opencntx --help
 ```
 
-The ordinary search command remains available. This release does not activate a chat host or complete the remaining development roadmap. OPENCNTX is distributed through GitHub Releases and is not published on PyPI or TestPyPI.
+OPENCNTX does not configure a chat host or a search service. For project-note
+retrieval, use the separate [QMD migration guide](migrate-to-qmd.md).
