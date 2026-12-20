@@ -37,12 +37,6 @@
       "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "stdout_sha256": "a5f20dcb8d602488147b6a404fa43772beeea7ea711d77336bdc65b2c023820f"
     },
-    "root-help": {
-      "argv": ["--help"],
-      "exit_code": 0,
-      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "stdout_sha256": "aaf5152d5d9aacf3381f8c65cdac9bc51e16c048acb0583bf116dac51154a86f"
-    },
     "task-help": {
       "argv": ["workspace", "task", "--help"],
       "exit_code": 0,

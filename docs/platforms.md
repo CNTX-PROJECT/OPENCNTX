@@ -44,43 +44,24 @@ same 0600/0700 semantics or performance. Never relax those tests to claim it doe
 
 Status label: `CI_ACTIVE`
 
-Pull requests run a 14-job gate. It keeps all eight OS/Python packaging and
-smoke checks, runs the full unit suite on Ubuntu/Python 3.11, 3.12 and 3.14
-plus Windows/Python 3.12, and runs branch coverage on Ubuntu/Python 3.13. It
-also checks the latest historical writer (v1.7.5) on both systems and managed
-upgrades from v1.7.6 and the latest stable v1.8.7 on both systems with Python
-3.12.
+Pull requests and pushes to `main` run four current test jobs across Ubuntu
+and Windows on Python 3.11 (minimum) and 3.14 (latest supported). Ubuntu/Python
+3.14 also checks branch coverage. One quality, security, and package job runs
+the pinned lint/type/language gates, audits the development toolchain, builds
+one wheel and one source archive, and smoke-tests both. There are no historical
+writer or previous-version upgrade jobs; the project no longer spends CI time
+on v1 compatibility.
+The build pins are `build==1.3.0` and `setuptools==84.1.0` in
+`requirements-quality.txt`.
 
-Pushes to `main` run the full 64-job qualification: 8 source/platform jobs,
-24 managed-install jobs across Python versions and retained release baselines,
-and 32 historical-writer jobs across Windows and Ubuntu. The broad compatibility
-matrix therefore remains a main-branch gate before release work.
+| Operating system | Python 3.11 | Python 3.14 |
+|---|:---:|:---:|
+| Ubuntu | full suite | full suite + branch coverage |
+| Windows | full suite | full suite |
 
-The core source matrix is:
-
-| Operating system | Python 3.11 | Python 3.12 | Python 3.13 | Python 3.14 |
-|---|:---:|:---:|:---:|:---:|
-| Ubuntu | yes | yes | yes | yes |
-| Windows | yes | yes | yes | yes |
-
-Each of the eight core source jobs:
-
-1. checks out the exact commit;
-2. sets up the selected Python version;
-3. installs the pinned `build==1.3.0` and `setuptools==84.1.0` build toolchain;
-4. runs its assigned unit-test or coverage lane with `ResourceWarning` treated
-   as an error (the full matrix runs all suites on pushes to `main`);
-5. exports the exact clean Git tree twice and builds one wheel and one sdist
-   from each independent source directory;
-6. requires byte-identical wheels and content-identical sdists, while reporting
-   raw sdist byte identity separately;
-7. verifies metadata, safe archive paths, SHA-256 checksums, and the unsigned
-   build record;
-8. installs, exercises, and uninstalls both selected artifacts outside the
-   checkout.
-
-CI does not upload its temporary candidates or publish them to a release or
-package index.
+Candidate artifacts stay in the CI workspace; CI does not publish to a release
+or package index. QMD is external and does not add Node.js setup or model
+downloads to this workflow.
 
 ## What counts as proof
 

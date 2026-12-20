@@ -12,11 +12,14 @@ Release verification is live in the public workflow (`CI_ACTIVE`).
 
 ## Unreleased source candidate
 
-Local candidate: v1.8.8.
+Local candidate: v2.0.0. This breaking development line removes OPENCNTX's
+local full-text index and both search command routes. QMD is the direct search
+tool, with no QMD or Node dependency in the Python package. Follow the
+[one-off migration](migrate-to-qmd.md). No v2.0.0 artifacts are published.
 
-This local candidate is not a published release and has no downloadable
-artifacts. It contains the adoption-audit fix below; the published package
-remains v1.8.7 until a separately qualified release is published.
+The current source keeps the selected-file `init` → `pack` → `verify` route
+and the remaining explicit knowledge workflows. The 1.8.7 artifacts below
+remain the latest published package.
 
 ## Published package: v1.8.7
 

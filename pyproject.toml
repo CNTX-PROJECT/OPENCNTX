@@ -4,9 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "opencntx"
-version = "1.8.8"
-description = "Local, bounded context packages with optional compact search output."
-readme = "docs/release-1.8.8.md"
+version = "2.0.0"
+description = "Local, bounded context packages with explicit verification."
+readme = "docs/release-2.0.0.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

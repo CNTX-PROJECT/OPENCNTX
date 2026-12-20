@@ -4,50 +4,49 @@
 
 ## Orientation
 
-Current published release: **v1.8.7**. It improves local no-op indexing, accent-insensitive search, visual authorization and versioned footer presentation while preserving the provider-neutral core and existing v1 formats. It does not complete the remaining product roadmap.
+Current published release: **v1.8.7**. Current source is the **v2.0.0** development candidate; it removes OPENCNTX's local search engine and treats QMD as an external retrieval tool.
 
 This page is the current development overview. Historical task lists are records, not active instructions. It does not authorize changes to private project files or installed runtimes.
 
 ## Delivered product
 
-The regular v1.8.7 package and immutable artifacts are published. The release adds scoped search and adapter improvements, optional Codex presentation guidance and Dutch v2 footer labels. The core remains local-first and provider-neutral. See [release status](releases.md) and the [v1.8.7 scope and qualification](release-1.8.7.md) for artifact identity and evidence boundaries.
+The regular v1.8.7 package and immutable artifacts are published. Current source retains the selected-file `init` → `pack` → `verify` path. QMD handles optional note retrieval outside this package. See [release status](releases.md) and the [v1.8.7 scope and qualification](release-1.8.7.md) for historical artifact evidence.
 
 ## Current open items
 
-**Next:** make missing mandatory context visible so readiness cannot look
-complete when required sources are absent. **Deferred:** verify the rendered
-experience with an owner and measure performance on a representative,
-owner-approved corpus. These checks need real host review or private project
-data and should not block small, evidence-backed changes. **Completed:** the
-public-docs QMD comparison below; it does not justify replacing the core search.
+**Next:** finish the one-off migration to direct QMD retrieval and check that
+the `rg` / QMD split is useful for actual project work. **Then:** establish
+whether the `init` → `pack` → `verify` workflow solves a recurring problem. If
+it does not, archive OPENCNTX instead of rebuilding search or orchestration.
+**Deferred:** add no adapter, MCP server, embedding model, or orchestration
+layer without a specific task and evidence of value.
 
 ## Evidence and acceptance
 
 | Priority | Outcome | Required evidence |
 |---|---|---|
-| 1 | Report missing mandatory context instead of false readiness. | Multi-source, long-task and insufficient-budget cases. |
-| 2 | Verify human-facing visual output in the intended desktop and notes-app workflows. | Fresh owner-reviewed desktop session and human inspection of the rendered Obsidian page. |
-| 3 | Measure performance on representative real projects after the synthetic v1.8.7 comparison. | Fresh owner-approved corpus, bounded measurements and no source-content disclosure. |
+| 1 | Confirm a direct QMD setup helps the owner's real retrieval tasks. | Scoped collection, representative queries, source freshness and measured model/storage cost. |
+| 2 | Confirm OPENCNTX's package/verify path solves a recurring problem. | A real task where bounded selection or digest verification adds value beyond files, Git, and host context. |
+| 3 | Decide whether to retain or archive the project. | Keep only if item 2 is demonstrated; otherwise stop product work. |
 
-## Keep, rework, and defer
+## Keep, remove, and defer
 
-- **Keep:** local context selection, preview, packaging, freshness checks, and
-  safe adoption with explicit provenance. They provide a useful inspectable
-  workflow without requiring a model, remote service, or new host runtime.
-- **Rework:** keep Codex skills on demand. Treat the `UserPromptSubmit` footer
-  hook as opt-in because it changes ordinary response shape and adds context
-  on eligible prompts.
-- **Keep:** local FTS5 as the default. The QMD comparison below found a useful
-  semantic-search gain on a small fixture, but QMD's full pipeline adds model
-  downloads and CPU cost, and its indexed content stayed searchable after a
-  source edit until refreshed. Keep QMD as an optional external tool for users
-  who need semantic discovery; do not add an adapter or duplicate index until
-  a real workflow justifies the maintenance.
-- **Defer:** broad host adapters, universal live-host qualification, agent
-  orchestration, semantic search models, and another index/service layer until
-  a concrete workflow shows value that `rg`, QMD, or existing host tools do not
-  provide. OpenCtx is archived upstream, so it is not a suitable integration
-  foundation ([repository status](https://github.com/sourcegraph/openctx)).
+- **Keep:** the small, inspectable file-selection, packaging, and verification
+  path while it demonstrates a recurring use case. It can bound and verify a
+  package independently of any search engine or model.
+- **Remove:** OPENCNTX's local FTS index, metadata search, and compact preview
+  search. They duplicate retrieval that QMD already provides and create their
+  own indexing, freshness, CLI, schema, test, and support surface.
+- **Use directly:** QMD for Markdown retrieval. Start with BM25 `qmd search`;
+  add embeddings or reranking only for a demonstrated relevance need. Keep
+  QMD outside this Python package and CI.
+- **Keep agent instructions on demand:** use the official QMD skill or CLI
+  when searching. Add its MCP server only to hosts that need direct tool
+  access. Avoid an OPENCNTX wrapper, agent hook, always-on MCP, or another
+  index-maintenance job.
+- **Defer:** broad host adapters, automatic synchronization, and generic
+  orchestration. If the remaining package workflow has no recurring user,
+  archive this project instead of expanding its scope.
 
 ## QMD comparison (2026-12-20)
 
@@ -78,11 +77,12 @@ observations, not a general performance claim.
 The isolated QMD install occupied 934 MB before model files; downloaded model
 files totalled about 2.13 GB. CPU embedding used about 3 GB resident memory.
 On an edited-source check, QMD returned its cached old snippet until `qmd update`
-ran; OPENCNTX's strict status reported the source as stale and withheld the
-snippet until rebuild. QMD returns compact document, line, and snippet results;
-OPENCNTX also reports digest-bound freshness state and output-budget metadata.
-QMD documents BM25, vector, hybrid and reranked search as separate modes in its
-[project README](https://github.com/tobi/qmd).
+ran; the removed OPENCNTX engine reported stale state and withheld snippets
+until rebuild. QMD returns compact document, line, and snippet results. A small
+isolated status/vector-search smoke passed on Node 26.15.0. Current Node.js
+guidance lists the 26.x line as LTS; the benchmark itself was not rerun under
+that line. QMD remains external, so the Python package and its CI do not
+install Node. See QMD's [project README](https://github.com/tobi/qmd).
 
 ## Integration boundary
 

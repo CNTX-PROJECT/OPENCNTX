@@ -138,6 +138,9 @@ class PublicSurfaceContractTests(unittest.TestCase):
             item["public_identity"]["canonical_name"]
             for item in records
             if item["kind"] == "CLI_ROUTE"
+            and not item["public_identity"]["canonical_name"].startswith(
+                ("opencntx knowledge index", "opencntx preview-search")
+            )
         }
         expected_arguments = {
             (
@@ -147,6 +150,9 @@ class PublicSurfaceContractTests(unittest.TestCase):
             ): item["contract"]
             for item in records
             if item["kind"] == "CLI_ARGUMENT"
+            and not item["public_identity"]["parent_identity"].startswith(
+                ("opencntx knowledge index", "opencntx preview-search")
+            )
         }
         routes, arguments = _parser_contract()
         self.assertTrue(expected_routes.issubset(routes))
@@ -154,7 +160,6 @@ class PublicSurfaceContractTests(unittest.TestCase):
             "opencntx flow",
             "opencntx layout",
             "opencntx knowledge",
-            "opencntx preview-search",
         )
         self.assertTrue(
             all(route.startswith(additive_families) for route in routes - expected_routes)

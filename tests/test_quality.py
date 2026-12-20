@@ -76,6 +76,7 @@ GUIDES = {
     "visual-system.md",
     "workspace.md",
     "knowledge-layer.md",
+    "migrate-to-qmd.md",
     "release-1.8.0.md",
     "roadmap-1.8.0.md",
     "roadmap-1.8.1.md",
@@ -267,15 +268,20 @@ class PublicQualityTests(unittest.TestCase):
         )
         executable_paths = _parser_leaf_command_paths(build_parser())
         self.assertEqual(ORIENTATION_COMMAND_PATHS + executable_paths, documented_paths)
-        self.assertEqual(83, len(executable_paths))
-        self.assertEqual(88, len(documented_paths))
+        self.assertEqual(79, len(executable_paths))
+        self.assertEqual(84, len(documented_paths))
 
     def test_public_shell_examples_are_accepted_by_the_real_parser(self) -> None:
         parser = build_parser()
         examples = _public_shell_examples()
         self.assertTrue(examples)
 
-        for markdown_file, line_number, command in examples:
+        active_examples = (
+            item
+            for item in examples
+            if not re.match(r"(?:release|roadmap)-1\.", item[0].name)
+        )
+        for markdown_file, line_number, command in active_examples:
             with self.subTest(
                 document=markdown_file.relative_to(ROOT),
                 line=line_number,
@@ -560,22 +566,18 @@ class PublicQualityTests(unittest.TestCase):
         ):
             self.assertNotIn(forbidden, text)
 
-    def test_workflow_matrix_and_commands_cover_tests_build_install_smoke(self) -> None:
+    def test_workflow_matrix_and_commands_cover_tests_quality_and_package_smoke(self) -> None:
         text = WORKFLOW.read_text(encoding="utf-8")
         for value in (
             "ubuntu-latest",
             "windows-latest",
             '"3.11"',
-            '"3.12"',
-            '"3.13"',
             '"3.14"',
             "PYTHONDONTWRITEBYTECODE",
             "PYTHONUTF8",
-            "python -m pip install --disable-pip-version-check build==1.3.0 setuptools==84.1.0",
-            "python -m pip install --disable-pip-version-check -r requirements-quality.txt",
+            "python -m pip install --disable-pip-version-check -r requirements-quality.txt -r requirements-security.txt",
             "python -m pip check",
-            'environment.write("PIP_NO_INDEX=1\\n")',
-            'environment.write(f"PIP_FIND_LINKS={wheelhouse}\\n")',
+            "python -m pip_audit -r requirements-quality.txt --format json",
             "python -W error::ResourceWarning -m unittest discover -s tests",
             "COVERAGE_FILE: ${{ runner.temp }}/opencntx-coverage-data",
             "python -W error::ResourceWarning -m coverage run --branch --source=opencntx -m unittest discover -s tests",
@@ -585,29 +587,33 @@ class PublicQualityTests(unittest.TestCase):
             "python tools/quality_gate.py lint",
             "python tools/quality_gate.py types",
             "python tools/quality_gate.py language",
-            "python -m pip install --disable-pip-version-check -r requirements-security.txt",
-            "python -m pip_audit -r requirements-quality.txt --format json",
-            "tools/r8_hardening.py",
-            "timeout-minutes: 30",
-            '"tools/release_artifacts.py"',
-            '"build"',
-            '"smoke"',
-            '"--expected-commit"',
-            '"--expected-tree"',
+            "timeout-minutes: 20",
+            "timeout-minutes: 25",
+            "python tools/release_artifacts.py build",
+            "python tools/release_artifacts.py smoke",
+            "--expected-commit",
+            "--expected-tree",
         ):
             self.assertIn(value, text)
+        self.assertNotIn('"3.12"', text)
+        self.assertNotIn('"3.13"', text)
+        self.assertNotIn("managed-install:", text)
+        self.assertNotIn("legacy:", text)
 
         quality_requirements = (ROOT / "requirements-quality.txt").read_text(encoding="utf-8")
         self.assertEqual(
             {
+                "--requirement requirements-test.txt",
                 "build==1.3.0",
-                "coverage==7.15.4",
-                "hypothesis==6.165.10",
                 "mypy==2.3.1",
                 "ruff==0.16.3",
                 "setuptools==84.1.0",
             },
             set(quality_requirements.splitlines()),
+        )
+        self.assertEqual(
+            {"coverage==7.15.4", "hypothesis==6.165.10"},
+            set((ROOT / "requirements-test.txt").read_text(encoding="utf-8").splitlines()),
         )
         self.assertEqual(
             "pip-audit==2.10.1\n",
@@ -630,68 +636,32 @@ class PublicQualityTests(unittest.TestCase):
             },
         )
         self.assertNotIn("Operating System :: OS Independent", project["classifiers"])
-        self.assertEqual(2, text.count("${{ matrix.os }} / Python ${{ matrix.python-version }}"))
+        self.assertEqual(1, text.count("${{ matrix.os }} / Python ${{ matrix.python-version }}"))
 
-    def test_ci_uses_representative_pull_request_and_full_main_matrices(self) -> None:
+    def test_ci_uses_current_python_range_without_historical_upgrade_jobs(self) -> None:
         workflow = WORKFLOW.read_text(encoding="utf-8")
         platforms = (DOCS / "platforms.md").read_text(encoding="utf-8")
-
-        def selected_matrix(key: str) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
-            pattern = (
-                rf"^\s*{re.escape(key)}: >-\s+\$\{{\{{ fromJSON\("
-                rf"github\.event_name == 'pull_request' &&\s*"
-                rf"'(?P<pull_request>\[[^\n]*\])'\s*\|\|\s*"
-                rf"'(?P<main>\[[^\n]*\])'\) \}}\}}$"
-            )
-            match = re.search(pattern, workflow, flags=re.MULTILINE)
-            self.assertIsNotNone(match, f"missing dynamic matrix for {key}")
-            assert match is not None
-            return json.loads(match["pull_request"]), json.loads(match["main"])
-
-        legacy_pr, legacy_main = selected_matrix("legacy")
-        managed_pr, managed_main = selected_matrix("include")
-        self.assertEqual(["1.7.5"], [item["name"] for item in legacy_pr])
-        self.assertEqual(16, len(legacy_main))
-        expected_managed_versions = {
-            "1.7.6",
-            "1.8.0",
-            "1.8.1",
-            "1.8.2",
-            "1.8.3",
-            "1.8.4",
-            "1.8.5",
-            "1.8.6",
-            "1.8.7",
-        }
-        self.assertEqual(
-            expected_managed_versions,
-            {item["baseline-version"] for item in managed_main},
-        )
-        self.assertEqual(4, len(managed_pr))
-        self.assertEqual(24, len(managed_main))
-        self.assertEqual({"1.7.6", "1.8.7"}, {item["baseline-version"] for item in managed_pr})
+        self.assertEqual(2, workflow.count('python-version: "3.11"'))
+        self.assertEqual(3, workflow.count('python-version: "3.14"'))
+        for value in (
+            "python-version: \"3.11\"",
+            "python-version: \"3.14\"",
+            "python tools/release_artifacts.py build",
+            "python tools/release_artifacts.py smoke",
+            "python -m pip_audit",
+            "cancel-in-progress: true",
+        ):
+            self.assertIn(value, workflow)
+        self.assertNotIn("managed-install:", workflow)
+        self.assertNotIn("legacy:", workflow)
+        self.assertNotIn("BASELINE_VERSION", workflow)
         publication = json.loads((DOCS / "publication.json").read_text(encoding="utf-8"))
         self.assertEqual(
             "80b05d5a3b1d177efc5e432c4123b1e195a9e814f6537ea5849581c168d98e43",
             publication["artifacts"]["opencntx-1.8.7-py3-none-any.whl"],
         )
-        self.assertIn(
-            "github.event_name != 'pull_request' || matrix.os == 'ubuntu-latest'",
-            workflow,
-        )
-        self.assertIn("Pushes to `main` run the full 64-job qualification", platforms)
-        self.assertIn("Pull requests run a 14-job gate", platforms)
-
-    def test_managed_upgrade_uses_the_built_candidate_version(self) -> None:
-        text = WORKFLOW.read_text(encoding="utf-8")
-        candidate_wheel = (
-            "dist/opencntx-${{ steps.candidate.outputs.version }}-py3-none-any.whl"
-        )
-        self.assertIn("id: candidate", text)
-        self.assertIn('stream.write(f"version={candidate_version}\\n")', text)
-        self.assertEqual(2, text.count(candidate_wheel))
-        self.assertIn("--expected-candidate ${{ steps.candidate.outputs.version }}", text)
-        self.assertNotRegex(text, r"dist/opencntx-\d+\.\d+\.\d+-py3-none-any\.whl")
+        self.assertIn("four current test jobs", platforms)
+        self.assertIn("quality, security, and package job", platforms)
 
     def test_public_ci_status_is_active_and_unambiguous(self) -> None:
         status_documents = (DOCS / "releases.md", CHANGELOG, DOCS / "platforms.md")
@@ -850,11 +820,9 @@ class PublicQualityTests(unittest.TestCase):
 
     def test_active_build_toolchain_pins_are_consistent(self) -> None:
         active_surfaces = {
-            ".github/workflows/ci.yml": WORKFLOW,
             "requirements-quality.txt": ROOT / "requirements-quality.txt",
             "CONTRIBUTING.md": ROOT / "CONTRIBUTING.md",
             "docs/release-artifacts.md": DOCS / "release-artifacts.md",
-            "docs/platforms.md": DOCS / "platforms.md",
             "tools/release_artifacts.py": ROOT / "tools" / "release_artifacts.py",
         }
         for name, surface in active_surfaces.items():
@@ -863,6 +831,9 @@ class PublicQualityTests(unittest.TestCase):
                 self.assertIn("build==1.3.0", text)
                 self.assertIn("setuptools==84.1.0", text)
                 self.assertNotIn("setuptools==80.9.0", text)
+
+        self.assertIn("requirements-quality.txt", WORKFLOW.read_text(encoding="utf-8"))
+        self.assertIn("build==1.3.0", (DOCS / "platforms.md").read_text(encoding="utf-8"))
 
         with (ROOT / "tests/fixtures/hardening/dependency-findings-v1.json").open(
             encoding="utf-8"

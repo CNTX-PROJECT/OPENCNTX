@@ -72,20 +72,17 @@ The core accepts UTF-8 text. The media layer can register derived UTF-8 text
 that was already created elsewhere, but OPENCNTX performs no extraction, OCR,
 or transcription.
 
-## Does it automatically find the best context?
+## How should I search project notes?
 
-Core selection still uses your patterns. The optional 1.8.5 knowledge layer
-adds deterministic FTS5 search over an explicit local index; it searches source
-bodies, identifiers and JSON paths and reports why each result matched, its
-freshness and whether a bounded snippet was loaded, referenced or skipped.
-There are no embeddings, ranking model or vector database, and a search result
-never grants authority.
+Use `rg` for exact code search and QMD for keyword or semantic retrieval over
+Markdown notes. OPENCNTX no longer provides a local search index. See the
+[one-off migration](migrate-to-qmd.md) and current [knowledge workflow](knowledge-layer.md).
 
-## Can one project have nested Markdown files?
+## Does QMD keep results current?
 
-Yes. `opencntx knowledge index build` records a main file, child files and
-sub-child files as one digest-bound hierarchy. It does not silently move or
-rename those files. See the [knowledge layer guide](knowledge-layer.md).
+QMD owns its local index. Run `qmd update` after source changes and inspect the
+source file before relying on a returned snippet; cached results can be stale
+until the refresh completes.
 
 ## Does OPENCNTX remember a technique I already proved?
 

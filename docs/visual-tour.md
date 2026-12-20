@@ -48,8 +48,8 @@ merely from installing the package.
 ![Concept for a readable notes-app knowledge base, with a current step, knowledge links and roadmap.](../assets/docs/owner-knowledge.svg)
 
 This is an illustrative layout, not a screenshot of an included app. Build a
-home note with a short status and links to the master roadmap, current outcome
-and knowledge index. In each outcome, show completed checks, the next step,
+home note with a short status and links to the master roadmap, current outcome,
+and relevant knowledge files. In each outcome, show completed checks, the next step,
 open decisions and links to evidence. Use diagrams where they explain a real
 relationship; keep raw logs in the technical workspace.
 

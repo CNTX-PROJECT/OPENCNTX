@@ -13,7 +13,7 @@ pack, inspect and verify. Workspace and continuity are optional.
 | You need… | Read |
 |---|---|
 | Installation, a first package, updates or removal | [Install and update 1.8.7](install-and-update.md) · [Get started](start-here.md) |
-| A short explanation of the product | [How it works](how-it-works.md) · [Knowledge layer](knowledge-layer.md) |
+| A short explanation of the product | [How it works](how-it-works.md) · [Knowledge and search](knowledge-layer.md) |
 | Latest release and current work | [1.8.7 release](release-1.8.7.md) · [Current work](roadmap.md) |
 | v1.8.7 release | [Release scope and qualification](release-1.8.7.md) · [Release status](releases.md) |
 | Earlier development plans | [1.8.4 qualification roadmap](roadmap-1.8.4.md); [1.8.3 release roadmap](roadmap-1.8.3.md); [1.8.2 release roadmap](roadmap-1.8.2.md); [1.8.1 release roadmap](roadmap-1.8.1.md); [1.8.0 release roadmap](roadmap-1.8.0.md); [Roadmap](roadmap.md); [complete historical plan](roadmap-plan.md) |
@@ -24,7 +24,8 @@ Current published package: **1.8.7**. See the [1.8.7 release scope](release-1.8.
 for delivered behavior, platform coverage and evidence boundaries. Earlier
 [1.8.6](release-1.8.6.md), [1.8.5](release-1.8.5.md), [1.8.4](release-1.8.4.md)
 and [1.8.1](release-1.8.1.md) release scopes retain their original compatibility
-and installation evidence.
+and installation evidence. Current source is the v2.0.0 candidate; see the
+[QMD migration](migrate-to-qmd.md) for the removed search commands.
 
 ## Core package guides
 
@@ -36,7 +37,8 @@ For selecting local files and preparing reviewable context.
 - [Core commands](core.md) — initialize, preview, pack and verify.
 - [Context packages](context-packets.md) — files, budgets, hashes and source drift.
 - [Security in plain language](security.md) — privacy, exclusions and limitations.
-- [Knowledge layer](knowledge-layer.md) — hierarchy, typed links, exact-first search, technique memory and safe adoption.
+- [Knowledge and search](knowledge-layer.md) — remaining project records and direct QMD retrieval.
+- [One-off QMD migration](migrate-to-qmd.md) — replace local OPENCNTX search with direct QMD.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/docs/opencntx-overview-dark.svg">
@@ -53,7 +55,7 @@ For longer projects that need more structure than one context package.
 - [Media and derived text](media.md) — register externally produced text.
 - [Privacy, storage and lifecycle](privacy-storage-lifecycle.md) — compatibility, cleanup and restore.
 - [Bounded workspace order](layout.md) — read-only root, ownership and duplicate audits.
-- [Knowledge layer](knowledge-layer.md) — hierarchy, typed links, exact-first search, technique memory and safe adoption.
+- [Knowledge and search](knowledge-layer.md) — remaining project records and direct QMD retrieval.
 
 ## Workflow and resumption
 
@@ -72,6 +74,7 @@ imply that every host has connected that API to its own chat interface.
 ## Reference and maintenance
 
 - [Commands](commands.md) — exact CLI syntax.
+- [One-off QMD migration](migrate-to-qmd.md) — scoped QMD setup and obsolete index cleanup.
 - [FAQ](faq.md) · [Glossary](glossary.md) — short answers and terminology.
 - [Contracts and compatibility](contracts-and-compatibility.md) — public surface and durable formats.
 - [Platforms and CI](platforms.md) — supported environments and evidence limits.

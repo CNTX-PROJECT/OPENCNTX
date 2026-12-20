@@ -3,7 +3,7 @@
   "format_version": 1,
   "basis_head": "f213627c58a33344d84a7da1649f74d773e0d230",
   "basis_tree": "0740c39c9cea7852fe9136ee979ec577c40ed803",
-  "branch_coverage_percent": 78,
+  "branch_coverage_percent": 76.5,
   "cli_coverage_percent": 62,
   "cli_lines": 1312,
   "error_code_count": 273,

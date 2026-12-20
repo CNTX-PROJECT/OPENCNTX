@@ -278,12 +278,14 @@ class CliTests(unittest.TestCase):
 
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn(
-            "{init,pack,verify,workspace,flow,layout,knowledge,preview-search}", result.stdout
+            "{init,pack,verify,workspace,flow,layout,knowledge}", result.stdout
         )
         self.assertIn("explicit, and verifiable context package", result.stdout)
         self.assertLess(result.stdout.index("init"), result.stdout.index("workspace"))
         self.assertIn("Stable workspace", result.stdout)
         self.assertNotIn("Advanced / Alpha", result.stdout)
+        self.assertNotIn("preview-search", result.stdout)
+        self.assertNotIn("knowledge index", result.stdout)
 
     def test_init_creates_expected_template(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:

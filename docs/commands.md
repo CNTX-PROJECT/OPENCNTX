@@ -96,17 +96,13 @@ required arguments and repeatable options.
 | 75 | `opencntx layout verify` | require the objective zero-finding stop rule without changing paths |
 | 76 | `opencntx layout plan preview` | build a deterministic read-only migration plan from explicit paths |
 | 77 | `opencntx layout plan verify` | fail closed if a saved READY plan or any preview base changed |
-| 78 | `opencntx knowledge index build` | build the compatible metadata index and the v2 full-text index |
-| 79 | `opencntx knowledge index search` | exact-first full-text search with explainable scores and bounded snippets |
-| 80 | `opencntx knowledge index status` | inspect search scope and source freshness without writes |
-| 81 | `opencntx knowledge technique add` | validate and store one evidence-bound technique card |
-| 82 | `opencntx knowledge technique list` | list locally stored technique cards |
-| 83 | `opencntx knowledge adopt` | audit, preview or write a digest-bound existing-project adoption manifest |
-| 84 | `opencntx knowledge visual preview` | preview a bounded text integration and bind its source, intent and output digests |
-| 85 | `opencntx knowledge visual apply` | apply the exact preview after a complete human-approved review |
-| 86 | `opencntx knowledge visual rollback` | restore the original document only when no later edits would be overwritten |
-| 87 | `opencntx knowledge footer` | render a provider-neutral footer contract or a negotiated host envelope |
-| 88 | `opencntx preview-search` | Search with optional compact JSON serialization. |
+| 78 | `opencntx knowledge technique add` | validate and store one evidence-bound technique card |
+| 79 | `opencntx knowledge technique list` | list locally stored technique cards |
+| 80 | `opencntx knowledge adopt` | audit, preview or write a digest-bound existing-project adoption manifest |
+| 81 | `opencntx knowledge visual preview` | preview a bounded text integration and bind its source, intent and output digests |
+| 82 | `opencntx knowledge visual apply` | apply the exact preview after a complete human-approved review |
+| 83 | `opencntx knowledge visual rollback` | restore the original document only when no later edits would be overwritten |
+| 84 | `opencntx knowledge footer` | render a provider-neutral footer contract or a negotiated host envelope |
 
 ## Roadmap flow
 
@@ -342,11 +338,3 @@ digests remain controlling.
 - [Troubleshooting](troubleshooting.md)
 
 [Documentation home](README.md)
-
-## Compact search output
-
-```text
-opencntx preview-search "query" --root . --compact --delivery-report
-```
-
-This 1.8.5 route uses the existing full-text engine. `--compact` changes serialization, not result selection. Without it the route emits pretty JSON. Source-byte, estimated-token and delivery-output limits retain the original engine semantics; this is not a provider-token counter.
