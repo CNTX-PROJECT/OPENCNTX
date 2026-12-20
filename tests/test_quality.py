@@ -595,8 +595,8 @@ class PublicQualityTests(unittest.TestCase):
             "--expected-tree",
         ):
             self.assertIn(value, text)
-        self.assertNotIn('"3.12"', text)
-        self.assertNotIn('"3.13"', text)
+        self.assertEqual(2, text.count('python-version: "3.12"'))
+        self.assertEqual(2, text.count('python-version: "3.13"'))
         self.assertNotIn("managed-install:", text)
         self.assertNotIn("legacy:", text)
 
@@ -642,9 +642,13 @@ class PublicQualityTests(unittest.TestCase):
         workflow = WORKFLOW.read_text(encoding="utf-8")
         platforms = (DOCS / "platforms.md").read_text(encoding="utf-8")
         self.assertEqual(2, workflow.count('python-version: "3.11"'))
+        self.assertEqual(2, workflow.count('python-version: "3.12"'))
+        self.assertEqual(2, workflow.count('python-version: "3.13"'))
         self.assertEqual(3, workflow.count('python-version: "3.14"'))
         for value in (
             "python-version: \"3.11\"",
+            "python-version: \"3.12\"",
+            "python-version: \"3.13\"",
             "python-version: \"3.14\"",
             "python tools/release_artifacts.py build",
             "python tools/release_artifacts.py smoke",
@@ -660,7 +664,7 @@ class PublicQualityTests(unittest.TestCase):
             "80b05d5a3b1d177efc5e432c4123b1e195a9e814f6537ea5849581c168d98e43",
             publication["artifacts"]["opencntx-1.8.7-py3-none-any.whl"],
         )
-        self.assertIn("four current test jobs", platforms)
+        self.assertIn("eight test jobs", platforms)
         self.assertIn("quality, security, and package job", platforms)
 
     def test_public_ci_status_is_active_and_unambiguous(self) -> None:

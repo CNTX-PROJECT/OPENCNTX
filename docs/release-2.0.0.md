@@ -12,7 +12,7 @@ The latest published package is v1.8.7; see [release status](releases.md).
 - Use QMD directly for keyword and optional semantic document retrieval.
   QMD, Node.js, and QMD models are not Python package or CI dependencies.
 - Drop CI jobs that reinstall historical OPENCNTX releases and run old writer
-  compatibility matrices. Current CI checks Python 3.11 and 3.14 on Ubuntu and
+  compatibility matrices. Current CI checks Python 3.11–3.14 on Ubuntu and
   Windows, plus one Linux quality, security, and artifact-smoke job.
 
 Follow the [one-off QMD migration](migrate-to-qmd.md). Source files and other

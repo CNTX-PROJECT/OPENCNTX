@@ -44,20 +44,19 @@ same 0600/0700 semantics or performance. Never relax those tests to claim it doe
 
 Status label: `CI_ACTIVE`
 
-Pull requests and pushes to `main` run four current test jobs across Ubuntu
-and Windows on Python 3.11 (minimum) and 3.14 (latest supported). Ubuntu/Python
-3.14 also checks branch coverage. One quality, security, and package job runs
-the pinned lint/type/language gates, audits the development toolchain, builds
-one wheel and one source archive, and smoke-tests both. There are no historical
-writer or previous-version upgrade jobs; the project no longer spends CI time
-on v1 compatibility.
+Pull requests and pushes to `main` run eight test jobs across Ubuntu and
+Windows on Python 3.11–3.14. Ubuntu/Python 3.14 also checks branch coverage.
+One quality, security, and package job runs the pinned lint/type/language
+gates, audits the development toolchain, builds one wheel and one source
+archive, and smoke-tests both. The eight test contexts match the active main
+ruleset. There are no historical writer or previous-version upgrade jobs.
 The build pins are `build==1.3.0` and `setuptools==84.1.0` in
 `requirements-quality.txt`.
 
-| Operating system | Python 3.11 | Python 3.14 |
-|---|:---:|:---:|
-| Ubuntu | full suite | full suite + branch coverage |
-| Windows | full suite | full suite |
+| Operating system | Python 3.11 | Python 3.12 | Python 3.13 | Python 3.14 |
+|---|:---:|:---:|:---:|:---:|
+| Ubuntu | full suite | full suite | full suite | full suite + branch coverage |
+| Windows | full suite | full suite | full suite | full suite |
 
 Candidate artifacts stay in the CI workspace; CI does not publish to a release
 or package index. QMD is external and does not add Node.js setup or model
@@ -69,10 +68,10 @@ Only a completed successful live run on the exact candidate or main commit is
 green CI evidence. A workflow file, local run, or empty check list is not live
 CI proof.
 
-The live `main` ruleset is a separate repository setting. Expanding its required
-checks is not performed by this source change and needs its own approval after
-integration. A release candidate is green only when the complete required
-workflow succeeds on its exact commit.
+The live `main` ruleset is a separate repository setting. Its eight required
+test contexts must pass before merge; the quality job is additional. A release
+candidate is green only when the complete required workflow succeeds on its
+exact commit.
 
 Workspace transactions flush file bytes and then request a parent-directory
 flush. Ubuntu uses a directory file descriptor and `fsync`; Windows uses a

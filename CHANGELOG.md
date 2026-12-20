@@ -5,7 +5,7 @@
 - Start the 2.0 line: remove OPENCNTX's local index/search and compact search
   command. Use QMD directly for retrieval; OPENCNTX has no QMD or Node runtime
   dependency. See the [one-off migration](docs/migrate-to-qmd.md).
-- Replace historical upgrade qualification with four min/latest Python test
+- Replace historical upgrade qualification with eight Python 3.11–3.14 test
   jobs on Ubuntu and Windows plus one quality, security, and artifact-smoke job.
 - Adoption audits ignore generated `.opencntx/latest/` package files while
   continuing to report unresolved links in project-authored sources.
