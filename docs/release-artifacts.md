@@ -2,7 +2,7 @@
 
 [Documentation](README.md) · [Current release](releases.md) · [Install or update](install-and-update.md)
 
-> Current download: **v1.8.7**. Its 62-job source and packaging matrix covers Windows and Ubuntu with Python 3.11–3.14. Exact v1.8.6-to-v1.8.7 managed updates passed on both systems with Python 3.12.
+> Current download: **v1.8.7**. Its release was qualified in a 62-job source and packaging run covering Windows and Ubuntu with Python 3.11–3.14. Exact v1.8.6-to-v1.8.7 managed updates passed on both systems with Python 3.12. See [Platforms and CI](platforms.md) for the current PR and main-branch schedule.
 
 ## Manually attached build and evidence files
 
