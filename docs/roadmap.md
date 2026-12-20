@@ -18,7 +18,8 @@ The regular v1.8.7 package and immutable artifacts are published. The release ad
 complete when required sources are absent. **Deferred:** verify the rendered
 experience with an owner and measure performance on a representative,
 owner-approved corpus. These checks need real host review or private project
-data and should not block small, evidence-backed changes.
+data and should not block small, evidence-backed changes. **Completed:** the
+public-docs QMD comparison below; it does not justify replacing the core search.
 
 ## Evidence and acceptance
 
@@ -36,18 +37,52 @@ data and should not block small, evidence-backed changes.
 - **Rework:** keep Codex skills on demand. Treat the `UserPromptSubmit` footer
   hook as opt-in because it changes ordinary response shape and adds context
   on eligible prompts.
-- **Evaluate before replacing:** compare the current local FTS5 search with
-  [QMD](https://github.com/tobi/qmd) on a small fixed public-docs fixture.
-  Compare result relevance, freshness, output shape, setup cost, and latency.
-  QMD can be used lexically without its model pipeline, but it still brings a
-  Node-based toolchain. Do not add it to the core; if it wins and preserves
-  source-integrity behavior, prefer a documented external integration and
-  retire redundant search code after evidence.
+- **Keep:** local FTS5 as the default. The QMD comparison below found a useful
+  semantic-search gain on a small fixture, but QMD's full pipeline adds model
+  downloads and CPU cost, and its indexed content stayed searchable after a
+  source edit until refreshed. Keep QMD as an optional external tool for users
+  who need semantic discovery; do not add an adapter or duplicate index until
+  a real workflow justifies the maintenance.
 - **Defer:** broad host adapters, universal live-host qualification, agent
   orchestration, semantic search models, and another index/service layer until
   a concrete workflow shows value that `rg`, QMD, or existing host tools do not
   provide. OpenCtx is archived upstream, so it is not a suitable integration
   foundation ([repository status](https://github.com/sourcegraph/openctx)).
+
+## QMD comparison (2026-12-20)
+
+Same 70 public Markdown files (397 KB), 12 manually labelled queries, and
+top-five target-hit scoring. The QMD run used v2.9.0 on Node 22.24.0. Each
+query has one expected document, so these numbers measure whether that target
+was found, not full relevance. Results are
+exploratory; validate on a representative, owner-approved corpus before
+changing defaults.
+
+| Search mode | Target hit@5 | MRR | Scope |
+|---|---:|---:|---|
+| OPENCNTX FTS5 | 7/12 (58.3%) | 0.486 | 12-query baseline |
+| QMD BM25 | 7/12 (58.3%) | 0.479 | 12 queries |
+| QMD vector | 9/12 (75.0%) | 0.650 | 12 queries |
+| QMD hybrid (BM25 + vector) | 11/12 (91.7%) | 0.597 | 12 queries |
+| QMD full (query expansion + reranking) | 4/4 (100%) | 0.688 | Same four-query subset as hybrid; tied hybrid |
+
+Semantic search improved target recall on this fixture. Hybrid found two more
+targets in the top five than vector search, while vector search ranked targets
+slightly higher on average. Full mode did not improve on hybrid in the matched
+four-query reranking check. A separate 12-query full-mode run was stopped after
+more than six minutes on CPU without finishing, so full-mode throughput remains
+unproven. Warm CLI medians were 119 ms for QMD BM25 and 275 ms for OPENCNTX
+FTS5 (84 measured calls each, including process startup); these are small-fixture
+observations, not a general performance claim.
+
+The isolated QMD install occupied 934 MB before model files; downloaded model
+files totalled about 2.13 GB. CPU embedding used about 3 GB resident memory.
+On an edited-source check, QMD returned its cached old snippet until `qmd update`
+ran; OPENCNTX's strict status reported the source as stale and withheld the
+snippet until rebuild. QMD returns compact document, line, and snippet results;
+OPENCNTX also reports digest-bound freshness state and output-budget metadata.
+QMD documents BM25, vector, hybrid and reranked search as separate modes in its
+[project README](https://github.com/tobi/qmd).
 
 ## Integration boundary
 
