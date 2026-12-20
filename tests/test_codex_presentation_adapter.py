@@ -258,6 +258,7 @@ class CodexPresentationAdapterTests(unittest.TestCase):
 
     def test_install_config_registers_only_prompt_submit_for_opencntx(self) -> None:
         config = json.loads(HOOK_CONFIG.read_text(encoding="utf-8"))
+        self.assertIn("Optional always-on", config["description"])
         self.assertEqual(set(config["hooks"]), {"UserPromptSubmit"})
         command = config["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
         self.assertTrue(command.endswith('opencntx_footer.py" submit'))
@@ -268,6 +269,13 @@ class CodexPresentationAdapterTests(unittest.TestCase):
         )
         self.assertNotIn("opencntx_footer.py stop", HOOK_CONFIG.read_text())
         self.assertIn("<CODEX_HOME>", command_windows)
+
+    def test_footer_skill_is_on_demand_by_default(self) -> None:
+        skill_path = ROOT / "integrations" / "codex" / "skills" / "opencntx-footer" / "SKILL.md"
+        skill = " ".join(skill_path.read_text(encoding="utf-8").split())
+        self.assertIn("explicitly asks", skill)
+        self.assertIn("Do not add it to ordinary responses by default", skill)
+        self.assertNotIn("End normal prose with", skill)
 
 
 if __name__ == "__main__":

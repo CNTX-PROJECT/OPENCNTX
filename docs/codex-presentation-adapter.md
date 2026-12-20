@@ -3,11 +3,17 @@
 [Documentation home](README.md) · [Adaptive AI workflow](adaptive-ai-workflow.md) · [Visual system](visual-system.md)
 
 The files in [`integrations/codex/`](../integrations/codex/README.md) provide
-an optional local adapter for Codex CLI and Desktop. For normal prose, it adds
-a short instruction for a compact continuation card. For a concrete design or
-review request, it activates the OPENCNTX Visual Artist skill and its
-`BOUNDED_PERFECTION` review. Mentioning Markdown alone does not activate the
-visual route.
+optional local skills and a prompt hook for Codex CLI and Desktop. The
+recommended setup is skills only: they are available when useful and do not
+add instructions to every prompt. The footer skill is for explicit footer or
+continuation-card requests. The Visual Artist skill is for human-facing design
+work. Mentioning Markdown alone does not activate the visual route.
+
+The `UserPromptSubmit` hook is a separate, optional always-on mode. Once
+registered, it adds footer guidance to eligible ordinary-prose prompts and
+design guidance to matching prompts. Use it only if you want that behavior on
+every relevant prompt. It can change normal response shape and add per-prompt
+context; skills-only is the lower-noise default.
 
 The provider-neutral footer contract supports these English and Dutch labels:
 
@@ -61,12 +67,17 @@ control Codex chrome or third-party interfaces. It is an optional Codex
 integration, not a model-independent guarantee that every provider will render
 the card.
 
-## Install locally
+## Recommended install: skills only
 
-Copy the hook and both skill directories from `integrations/codex/` into your
-Codex Home. Keep the hook at `hooks/opencntx_footer.py` and the skills at
-`skills/opencntx-footer/` and `skills/opencntx-visual-artist/`. Merge this
-example into the existing `hooks.json`, preserving any other configured hooks.
+Copy the two skill directories from `integrations/codex/` into your Codex
+Home: `skills/opencntx-footer/` and `skills/opencntx-visual-artist/`. Do not
+register a prompt hook for the on-demand setup.
+
+## Optional always-on hook
+
+If you want the hook behavior described above, copy
+`integrations/codex/hooks/opencntx_footer.py` into `hooks/`, then merge the
+following example into your existing `hooks.json`, preserving other hooks.
 Replace `<CODEX_HOME>` with the user's Codex Home path before enabling it.
 
 ```json
@@ -97,10 +108,12 @@ before relying on it. Do not register an OPENCNTX `Stop` hook.
 
 ## Behavior
 
-- Normal prose gets one compact continuation-card instruction in the response
-  language. The assistant is asked to use existing task, roadmap, and evidence
-  files and link only to sources that exist. It should not invent an assignment
-  or make a note solely to supply a link.
+- When the optional hook is registered, eligible normal prose gets one compact
+  continuation-card instruction in the response language. Without the hook,
+  the card skill is used only when explicitly requested or invoked. The
+  assistant is asked to use existing task, roadmap, and evidence files and
+  link only to sources that exist. It should not invent an assignment or make
+  a note solely to supply a link.
 - `Model` comes from the current hook payload when available. `Chat` is the
   transcript file size at prompt submission. `Tokens` comes only from the
   newest recognized `token_count` record in the supplied transcript. No token
@@ -127,9 +140,10 @@ python tools/visual_quality_gate.py
 python -m unittest tests.test_visual_design tests.test_visual_site -v
 ```
 
-Then run `codex --strict-config doctor --summary` and test one ordinary prose
-prompt, one explicit JSON-only prompt, and one visual-design prompt in a fresh
-Codex session. Verify that the ordinary response uses current
+For skills-only use, run `codex --strict-config doctor --summary` and test one
+ordinary prose prompt, one explicit footer request, and one visual-design
+prompt in a fresh Codex session. Confirm ordinary prose receives no footer.
+For the optional hook, also confirm the ordinary response uses current
 `UserPromptSubmit` values and that no OPENCNTX `Stop` hook is registered.
 Automated checks verify adapter behavior and visual-system contracts. Inspect
 a rendered surface separately before claiming human visual acceptance.

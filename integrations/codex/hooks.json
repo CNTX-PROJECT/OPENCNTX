@@ -1,5 +1,5 @@
 {
-  "description": "OPENCNTX prompt guidance for the smart footer and Visual Artist in Codex CLI and Desktop.",
+  "description": "Optional always-on Codex prompt hook: adds footer guidance to eligible ordinary prose and Visual Artist guidance to matching design prompts.",
   "hooks": {
     "UserPromptSubmit": [
       {

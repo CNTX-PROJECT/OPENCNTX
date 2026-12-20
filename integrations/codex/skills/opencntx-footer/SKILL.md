@@ -1,14 +1,14 @@
 ---
 name: opencntx-footer
-description: End normal prose with a truthful OPENCNTX continuation card that preserves the active task, evidence links, next step, and measured session context.
+description: Use when the user explicitly asks for an OPENCNTX continuation card or footer, or explicitly invokes this skill. Preserve the active task, evidence links, next step, and measured session context.
 ---
 
-# OPENCNTX Smart Footer
+# OPENCNTX Continuation Card
 
-For normal prose, project work, progress reports, or handoffs, finish with one
-compact continuation card. Match the user's response language. Use English
-labels in English prose and the corresponding localized labels in other reply
-languages:
+Use this card only when the user explicitly requests a continuation card or
+footer, or explicitly invokes this skill. Do not add it to ordinary responses
+by default. Match the user's response language. Use English labels in English
+prose and the corresponding localized labels in other reply languages:
 
 ```md
 **Assignment:** <current request, linked to its existing task note when present>
@@ -73,5 +73,7 @@ reply language.
 Do not add or enforce a card when the user requests exact-only output or the
 response is machine-only JSON, CSV, or code. Preserve the requested output.
 Requests for a brief answer, short reply, or one sentence are not exact-only by
-themselves. Keep the prose concise and include the card. For mixed prose and
-code, put the card after the prose and outside code fences.
+themselves. When this skill is explicitly requested, keep the prose concise and
+include the card unless the user asks for exact-only output or the response is
+machine-only JSON, CSV, or code. For mixed prose and code, put the card after
+the prose and outside code fences.
