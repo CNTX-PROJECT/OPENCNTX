@@ -632,6 +632,17 @@ class PublicQualityTests(unittest.TestCase):
         self.assertNotIn("Operating System :: OS Independent", project["classifiers"])
         self.assertEqual(2, text.count("${{ matrix.os }} / Python ${{ matrix.python-version }}"))
 
+    def test_managed_upgrade_uses_the_built_candidate_version(self) -> None:
+        text = WORKFLOW.read_text(encoding="utf-8")
+        candidate_wheel = (
+            "dist/opencntx-${{ steps.candidate.outputs.version }}-py3-none-any.whl"
+        )
+        self.assertIn("id: candidate", text)
+        self.assertIn('stream.write(f"version={candidate_version}\\n")', text)
+        self.assertEqual(2, text.count(candidate_wheel))
+        self.assertIn("--expected-candidate ${{ steps.candidate.outputs.version }}", text)
+        self.assertNotRegex(text, r"dist/opencntx-\d+\.\d+\.\d+-py3-none-any\.whl")
+
     def test_public_ci_status_is_active_and_unambiguous(self) -> None:
         status_documents = (DOCS / "releases.md", CHANGELOG, DOCS / "platforms.md")
         for document in status_documents:
@@ -698,7 +709,7 @@ class PublicQualityTests(unittest.TestCase):
         if package_version != version:
             self.assertEqual(metadata["tool"]["opencntx"]["release"]["status"], "local-candidate")
             self.assertIn(f"Local candidate: v{package_version}", releases)
-            self.assertIn(f"## {package_version} -", CHANGELOG.read_text(encoding="utf-8"))
+            self.assertIn("## Unreleased", CHANGELOG.read_text(encoding="utf-8"))
         publication = json.loads((DOCS / "publication.json").read_text(encoding="utf-8"))
         self.assertEqual("regular", publication["release_kind"])
         self.assertEqual(version, publication["version"])

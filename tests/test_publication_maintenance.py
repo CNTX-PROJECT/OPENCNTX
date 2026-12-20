@@ -197,7 +197,11 @@ status = "local-candidate"
         from release_version_gate import ReleaseVersionError, StableVersion
 
         root = Path(__file__).resolve().parents[1]
-        current_version = _module._project_version(root)
+        with (root / "pyproject.toml").open("rb") as project_file:
+            project = tomllib.load(project_file)
+        release = project["tool"]["opencntx"]["release"]
+        published_version = release.get("published_version", project["project"]["version"])
+        current_version = StableVersion.parse(published_version)
         real_git = _module._git
 
         def clean_git(repository: Path, *arguments: str) -> str:
@@ -221,7 +225,15 @@ status = "local-candidate"
         from release_version_gate import ReleaseVersionError
 
         root = Path(__file__).resolve().parents[1]
+        with (root / "pyproject.toml").open("rb") as project_file:
+            project = tomllib.load(project_file)
+        release = project["tool"]["opencntx"]["release"]
+        published_version = release.get("published_version", project["project"]["version"])
         current_version = _module._project_version(root)
+        if release.get("status") == "local-candidate":
+            from release_version_gate import StableVersion
+
+            current_version = StableVersion.parse(published_version)
         real_git = _module._git
 
         def changed_runtime(root: Path, *args: str) -> str:

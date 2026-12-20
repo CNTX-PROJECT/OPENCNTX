@@ -10,6 +10,14 @@ roadmap checkbox is never a substitute for release evidence.
 
 Release verification is live in the public workflow (`CI_ACTIVE`).
 
+## Unreleased source candidate
+
+Local candidate: v1.8.8.
+
+This local candidate is not a published release and has no downloadable
+artifacts. It contains the adoption-audit fix below; the published package
+remains v1.8.7 until a separately qualified release is published.
+
 ## Published package: v1.8.7
 
 [Download v1.8.7](https://github.com/CNTX-PROJECT/OPENCNTX/releases/tag/v1.8.7) ·

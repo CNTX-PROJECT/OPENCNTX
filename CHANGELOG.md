@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Adoption audits ignore generated `.opencntx/latest/` package files while
+  continuing to report unresolved links in project-authored sources.
+
 ## 1.8.7 - 2026-12-16
 
 Published as the regular GitHub Release from immutable tag `v1.8.7`. Fixes
