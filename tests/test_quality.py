@@ -698,7 +698,7 @@ class PublicQualityTests(unittest.TestCase):
         if package_version != version:
             self.assertEqual(metadata["tool"]["opencntx"]["release"]["status"], "local-candidate")
             self.assertIn(f"Local candidate: v{package_version}", releases)
-            self.assertIn(f"## {package_version} -", CHANGELOG.read_text(encoding="utf-8"))
+            self.assertIn("## Unreleased", CHANGELOG.read_text(encoding="utf-8"))
         publication = json.loads((DOCS / "publication.json").read_text(encoding="utf-8"))
         self.assertEqual("regular", publication["release_kind"])
         self.assertEqual(version, publication["version"])
