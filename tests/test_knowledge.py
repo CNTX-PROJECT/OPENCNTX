@@ -160,6 +160,27 @@ class KnowledgeIndexTests(unittest.TestCase):
             with self.assertRaisesRegex(KnowledgeError, "inside .opencntx"):
                 write_adoption_manifest(root, output=root / "outside.json")
 
+    def test_adoption_ignores_generated_latest_context_links(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="opencntx-adoption-generated-") as temporary_directory:
+            root = Path(temporary_directory)
+            control = root / "CONTROL"
+            latest = root / ".opencntx" / "latest"
+            control.mkdir()
+            latest.mkdir(parents=True)
+            (control / "CURRENT.md").write_text("# Current\n", encoding="utf-8")
+            (latest / "CONTEXT.md").write_text(
+                "# Generated package\n\n[Missing](missing.md)\n", encoding="utf-8"
+            )
+            (latest / "manifest.json").write_text("{}\n", encoding="utf-8")
+
+            preview = build_adoption_manifest(root)
+
+            codes = {item["code"] for item in preview["audit"]["findings"]}
+            record_paths = {record["path"] for record in preview["records"]}
+            self.assertNotIn("UNRESOLVED_LINK", codes)
+            self.assertNotIn(".opencntx/latest/CONTEXT.md", record_paths)
+            self.assertNotIn(".opencntx/latest/manifest.json", record_paths)
+
     def test_footer_always_has_fallbacks_and_exact_profile(self) -> None:
         contract = make_footer_contract()
         rendered = render_footer(contract)

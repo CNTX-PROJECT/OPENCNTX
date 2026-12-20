@@ -850,7 +850,7 @@ def build_adoption_manifest(root: Path, *, max_files: int = 5_000) -> dict[str, 
             ".opencntx/index-v1.json",
             ".opencntx/adoption-v1.json",
             ".opencntx/search-v2.json",
-        }:
+        } or relative.startswith(".opencntx/latest/"):
             continue
         if relative.startswith(".opencntx/transactions/"):
             continue
