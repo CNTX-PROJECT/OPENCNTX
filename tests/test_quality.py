@@ -632,6 +632,56 @@ class PublicQualityTests(unittest.TestCase):
         self.assertNotIn("Operating System :: OS Independent", project["classifiers"])
         self.assertEqual(2, text.count("${{ matrix.os }} / Python ${{ matrix.python-version }}"))
 
+    def test_ci_uses_representative_pull_request_and_full_main_matrices(self) -> None:
+        workflow = WORKFLOW.read_text(encoding="utf-8")
+        platforms = (DOCS / "platforms.md").read_text(encoding="utf-8")
+
+        def selected_matrix(key: str) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
+            pattern = (
+                rf"^\s*{re.escape(key)}: >-\s+\$\{{\{{ fromJSON\("
+                rf"github\.event_name == 'pull_request' &&\s*"
+                rf"'(?P<pull_request>\[[^\n]*\])'\s*\|\|\s*"
+                rf"'(?P<main>\[[^\n]*\])'\) \}}\}}$"
+            )
+            match = re.search(pattern, workflow, flags=re.MULTILINE)
+            self.assertIsNotNone(match, f"missing dynamic matrix for {key}")
+            assert match is not None
+            return json.loads(match["pull_request"]), json.loads(match["main"])
+
+        legacy_pr, legacy_main = selected_matrix("legacy")
+        managed_pr, managed_main = selected_matrix("include")
+        self.assertEqual(["1.7.5"], [item["name"] for item in legacy_pr])
+        self.assertEqual(16, len(legacy_main))
+        expected_managed_versions = {
+            "1.7.6",
+            "1.8.0",
+            "1.8.1",
+            "1.8.2",
+            "1.8.3",
+            "1.8.4",
+            "1.8.5",
+            "1.8.6",
+            "1.8.7",
+        }
+        self.assertEqual(
+            expected_managed_versions,
+            {item["baseline-version"] for item in managed_main},
+        )
+        self.assertEqual(4, len(managed_pr))
+        self.assertEqual(24, len(managed_main))
+        self.assertEqual({"1.7.6", "1.8.7"}, {item["baseline-version"] for item in managed_pr})
+        publication = json.loads((DOCS / "publication.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            "80b05d5a3b1d177efc5e432c4123b1e195a9e814f6537ea5849581c168d98e43",
+            publication["artifacts"]["opencntx-1.8.7-py3-none-any.whl"],
+        )
+        self.assertIn(
+            "github.event_name != 'pull_request' || matrix.os == 'ubuntu-latest'",
+            workflow,
+        )
+        self.assertIn("Pushes to `main` run the full 64-job qualification", platforms)
+        self.assertIn("Pull requests run a 14-job gate", platforms)
+
     def test_managed_upgrade_uses_the_built_candidate_version(self) -> None:
         text = WORKFLOW.read_text(encoding="utf-8")
         candidate_wheel = (
