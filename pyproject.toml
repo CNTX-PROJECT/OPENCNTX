@@ -78,7 +78,8 @@ branch = true
 source = ["opencntx"]
 
 [tool.coverage.report]
-fail_under = 78
+fail_under = 76.5
+precision = 2
 show_missing = true
 
 [tool.opencntx.release]

@@ -667,6 +667,18 @@ class PublicQualityTests(unittest.TestCase):
         self.assertIn("eight test jobs", platforms)
         self.assertIn("quality, security, and package job", platforms)
 
+    def test_coverage_cli_threshold_matches_quality_ratchet(self) -> None:
+        with (ROOT / "pyproject.toml").open("rb") as project_file:
+            project = tomllib.load(project_file)
+        baseline = json.loads(
+            (ROOT / "tests/fixtures/quality/metrics-baseline-v1.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        report = project["tool"]["coverage"]["report"]
+        self.assertEqual(baseline["branch_coverage_percent"], report["fail_under"])
+        self.assertEqual(2, report["precision"])
+
     def test_public_ci_status_is_active_and_unambiguous(self) -> None:
         status_documents = (DOCS / "releases.md", CHANGELOG, DOCS / "platforms.md")
         for document in status_documents:
