@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 2.0.0 - 2026-12-21
+
+Published as the regular GitHub Release from immutable tag `v2.0.0` at source
+commit `a27b837361b49ced700a9f451349edacd51c1939`. Removes OPENCNTX's local
+FTS5 and metadata search implementations, their derived indexes, and the
+`knowledge index` / `preview-search` commands. Use QMD directly for optional
+document retrieval; QMD, Node.js and models remain outside the package and CI.
+The selected-file `init` → `pack` → `verify` path remains. The release runs the
+Ubuntu and Windows Python 3.11–3.14 matrix plus the quality, security and
+artifact-smoke job. See the [2.0.0 release scope](docs/release-2.0.0.md) and
+[install guide](docs/install-and-update.md).
+
 - Start the 2.0 line: remove OPENCNTX's local index/search and compact search
   command. Use QMD directly for retrieval; OPENCNTX has no QMD or Node runtime
   dependency. See the [one-off migration](docs/migrate-to-qmd.md).

@@ -8,6 +8,8 @@ Historical evidence is not the active implementation backlog. For ordinary use, 
 
 | Version | Scope | Plan or evidence |
 |---|---|---|
+| 2.0.0 | [Release scope](release-2.0.0.md) | [Publication and qualification](releases.md) |
+| 1.8.7 | [Release scope](release-1.8.7.md) | [Original qualification](releases.md) |
 | 1.8.4 | [Release scope](release-1.8.4.md) | [Qualification](roadmap-1.8.4.md) |
 | 1.8.3 | [Release scope](release-1.8.3.md) | [Plan and evidence](roadmap-1.8.3.md) |
 | 1.8.2 | [Release scope](release-1.8.2.md) | [Plan and evidence](roadmap-1.8.2.md) |

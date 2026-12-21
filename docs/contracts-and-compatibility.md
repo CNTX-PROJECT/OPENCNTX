@@ -24,11 +24,11 @@ Python implementation details are not a promised public library API.
 - Completing `1.0.0` does not automatically start `1.0.1`, maintenance work,
   or a new roadmap.
 
-## 2.0 development boundary
+## 2.0.0 released boundary
 
-The 2.0 development line removes `knowledge index build/status/search` and
+Version 2.0.0 removes `knowledge index build/status/search` and
 `preview-search`, along with their derived OPENCNTX search indexes. These
-routes and files have no compatibility promise in 2.0. Use the one-off
+routes and files have no compatibility promise in 2.x. Use the one-off
 [QMD migration](migrate-to-qmd.md) for retrieval. The immutable v1 catalogs
 below remain historical release evidence; they do not mean removed routes are
 still implemented by current source.

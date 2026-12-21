@@ -4,7 +4,7 @@
 
 **Keep your project knowledge. Give AI just what it needs.**
 
-Local first · Any model · Your files, your decisions · **[Download v1.8.7](https://github.com/CNTX-PROJECT/OPENCNTX/releases/tag/v1.8.7)**
+Local first · Any model · Your files, your decisions · **[Download v2.0.0](https://github.com/CNTX-PROJECT/OPENCNTX/releases/tag/v2.0.0)**
 
 [Get started](docs/start-here.md) · [Documentation](docs/README.md) · [Roadmap](docs/roadmap.md) · [Releases](docs/releases.md) · [Support](SUPPORT.md)
 

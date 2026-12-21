@@ -1,7 +1,8 @@
-# OPENCNTX 1.8.8 local candidate
+# OPENCNTX 1.8.8 candidate record
 
-This is unreleased source for the next package version. It is not a stable tag
-or download; the latest published package remains [v1.8.7](release-1.8.7.md).
+The local 1.8.8 candidate was superseded by the breaking 2.0.0 release. Version
+1.8.8 was never tagged or published; its latest-package wording is historical.
+The candidate's generated-package audit improvement is in current source.
 
 ## Candidate scope
 
@@ -10,6 +11,5 @@ or download; the latest published package remains [v1.8.7](release-1.8.7.md).
 
 ## Qualification
 
-No release artifacts have been built or published. A stable release requires
-the complete platform and packaging qualification described in
-[Release artifacts](release-artifacts.md).
+No 1.8.8 artifacts were built or published. Use the current
+[v2.0.0 release record](releases.md) and its exact installation guide.

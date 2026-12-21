@@ -36,10 +36,9 @@ value; if not, archiving OPENCNTX is preferable to adding more layers.
 Before a managed update, inspect the existing installation and stage the exact
 current wheel and its published SHA-256 as the rollback artifact. Package
 rollback does not restore any separately removed project data. Use the exact
-commands in the current [installation guide](install-and-update.md) after the
-2.0.0 release is available.
+commands in the current [installation guide](install-and-update.md).
 
-When 2.0.0 is published, install only the wheel attached to its GitHub Release
+Install only the wheel attached to the [v2.0.0 GitHub Release](https://github.com/CNTX-PROJECT/OPENCNTX/releases/tag/v2.0.0)
 and verify it against that release's `SHA256SUMS`. The source archive and
 `BUILD-RECORD.json` are attached to the same immutable release. OPENCNTX is not
 distributed through PyPI or TestPyPI.
