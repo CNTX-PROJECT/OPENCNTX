@@ -27,7 +27,7 @@
       "version_source": "published"
     },
     {
-      "path": "docs/release-1.8.7.md",
+      "path": "docs/release-2.0.0.md",
       "patterns": [
         "# OPENCNTX {version}"
       ],
@@ -79,7 +79,7 @@
       "path": "site/index.html",
       "patterns": [
         "releases/tag/v{version}",
-        "opencntx-{version}-py3-none-any.whl"
+        "Available software: v{version}"
       ],
       "purpose": "Current published identity, not historical certification",
       "version_source": "published"

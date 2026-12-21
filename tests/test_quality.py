@@ -591,6 +591,7 @@ class PublicQualityTests(unittest.TestCase):
             "timeout-minutes: 25",
             "python tools/release_artifacts.py build",
             "python tools/release_artifacts.py smoke",
+            "python tools/release_version_gate.py --repository . --maintenance",
             "--expected-commit",
             "--expected-tree",
         ):
@@ -661,8 +662,8 @@ class PublicQualityTests(unittest.TestCase):
         self.assertNotIn("BASELINE_VERSION", workflow)
         publication = json.loads((DOCS / "publication.json").read_text(encoding="utf-8"))
         self.assertEqual(
-            "80b05d5a3b1d177efc5e432c4123b1e195a9e814f6537ea5849581c168d98e43",
-            publication["artifacts"]["opencntx-1.8.7-py3-none-any.whl"],
+            "a1a8cedaf5ac1161f60846b2c4ddcf9c884912bafde380cd04edfd808575bd86",
+            publication["artifacts"]["opencntx-2.0.0-py3-none-any.whl"],
         )
         self.assertIn("eight test jobs", platforms)
         self.assertIn("quality, security, and package job", platforms)

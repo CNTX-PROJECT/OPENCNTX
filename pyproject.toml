@@ -83,5 +83,5 @@ precision = 2
 show_missing = true
 
 [tool.opencntx.release]
-published_version = "1.8.7"
-status = "local-candidate"
+published_version = "2.0.0"
+status = "published"

@@ -1,6 +1,6 @@
 # Start here
 
-> Current download: **v1.8.7**. The 62-job source and packaging matrix covers Windows and Ubuntu with Python 3.11–3.14; managed updates from exact v1.8.6 wheels were tested on both systems with Python 3.12. Native chat-host integration is outside the release scope.
+> Current download: **v2.0.0**. The eight-job Python 3.11–3.14 Windows and Ubuntu matrix and the separate quality, security and package-smoke job passed. Exact v1.8.7-to-v2.0.0 and reverse managed transitions were checked in an isolated Linux/Python 3.14 environment. Native chat-host integration is outside the release scope.
 
 
 [Overview](../README.md) · [Get started](start-here.md) · [How it works](how-it-works.md) · [Workspace](workspace.md) · [Commands](commands.md) · [Security](security.md) · [All guides](README.md)
@@ -27,13 +27,16 @@ dependency.
 Other operating systems may work, but the live CI matrix does not prove them.
 OPENCNTX needs no account, API key, database, cloud service, or AI provider.
 
-The instructions below target v1.8.7. Check the matching
-[GitHub Release](https://github.com/CNTX-PROJECT/OPENCNTX/releases/tag/v1.8.7)
+The instructions below target v2.0.0. Check the matching
+[GitHub Release](https://github.com/CNTX-PROJECT/OPENCNTX/releases/tag/v2.0.0)
 for published availability; a source checkout or PR is not a release.
+Version 2.0 removes OPENCNTX's local search commands and indexes. If you use
+that search, follow the [one-off QMD migration](migrate-to-qmd.md) and verify
+the replacement before removing only old derived search files.
 
 ## 2. Install the current release
 
-Install immutable `v1.8.7` only after its exact Git tag and matching
+Install immutable `v2.0.0` only after its exact Git tag and matching
 GitHub Release are published. OPENCNTX is not published on PyPI or
 TestPyPI.
 
@@ -42,10 +45,10 @@ verify its pinned SHA-256 before installing:
 
 ```powershell
 $ErrorActionPreference = 'Stop'
-$release = 'https://github.com/CNTX-PROJECT/OPENCNTX/releases/download/v1.8.7'
-$asset = 'opencntx-1.8.7-py3-none-any.whl'
-$expected = '80b05d5a3b1d177efc5e432c4123b1e195a9e814f6537ea5849581c168d98e43'
-$download = Join-Path $env:TEMP ("opencntx-1.8.7-" + [guid]::NewGuid().ToString('N') + '.whl')
+$release = 'https://github.com/CNTX-PROJECT/OPENCNTX/releases/download/v2.0.0'
+$asset = 'opencntx-2.0.0-py3-none-any.whl'
+$expected = 'a1a8cedaf5ac1161f60846b2c4ddcf9c884912bafde380cd04edfd808575bd86'
+$download = Join-Path $env:TEMP ("opencntx-2.0.0-" + [guid]::NewGuid().ToString('N') + '.whl')
 try {
     Invoke-WebRequest -Uri "$release/$asset" -OutFile $download
     $actual = (Get-FileHash -LiteralPath $download -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -64,9 +67,9 @@ On Ubuntu, the same first-install route verifies the exact wheel before `pipx` i
 
 ```bash
 set -eu
-release='https://github.com/CNTX-PROJECT/OPENCNTX/releases/download/v1.8.7'
-wheel='opencntx-1.8.7-py3-none-any.whl'
-expected='80b05d5a3b1d177efc5e432c4123b1e195a9e814f6537ea5849581c168d98e43'
+release='https://github.com/CNTX-PROJECT/OPENCNTX/releases/download/v2.0.0'
+wheel='opencntx-2.0.0-py3-none-any.whl'
+expected='a1a8cedaf5ac1161f60846b2c4ddcf9c884912bafde380cd04edfd808575bd86'
 curl --fail --location "$release/$wheel" --output "$wheel"
 actual="$(sha256sum "$wheel" | cut -d ' ' -f 1)"
 [ "$actual" = "$expected" ] || { echo 'OPENCNTX wheel checksum mismatch' >&2; exit 1; }
@@ -82,7 +85,7 @@ The following source-checkout routes are available when `pipx` is not the intend
 Open PowerShell:
 
 ```powershell
-git clone --branch v1.8.7 --depth 1 https://github.com/CNTX-PROJECT/OPENCNTX.git
+git clone --branch v2.0.0 --depth 1 https://github.com/CNTX-PROJECT/OPENCNTX.git
 cd OPENCNTX
 python -m pip install .
 opencntx --version
@@ -97,7 +100,7 @@ launcher is available in PowerShell. Do not use unofficial installers.
 Open a terminal:
 
 ```bash
-git clone --branch v1.8.7 --depth 1 https://github.com/CNTX-PROJECT/OPENCNTX.git
+git clone --branch v2.0.0 --depth 1 https://github.com/CNTX-PROJECT/OPENCNTX.git
 cd OPENCNTX
 python3 -m pip install .
 opencntx --help
@@ -118,7 +121,7 @@ opencntx --help
 opencntx --version
 ```
 
-The published release prints exactly `opencntx 1.8.7`.
+The published release prints exactly `opencntx 2.0.0`.
 
 ## 4. Open a small project
 

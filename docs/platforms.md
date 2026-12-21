@@ -62,6 +62,12 @@ Candidate artifacts stay in the CI workspace; CI does not publish to a release
 or package index. QMD is external and does not add Node.js setup or model
 downloads to this workflow.
 
+## v2.0.0 release evidence
+
+The post-merge [CI run 50858513324](https://github.com/CNTX-PROJECT/OPENCNTX/actions/runs/50858513324) passed on source commit `a27b837361b49ced700a9f451349edacd51c1939`: eight test jobs and the quality, security, and package job passed across Windows/Ubuntu. The package job also smoke-tested both artifacts. The wheel and source archive passed clean local build verification and install/core-flow/uninstall smokes from that exact tree.
+
+An isolated Linux/Python 3.14 `PIP_VENV` transition installed the exact v1.8.7 release wheel, updated to the 2.0.0 release wheel with verified hashes, and completed runtime health checks. A reverse managed update restored the exact v1.8.7 wheel. This is a one-environment transition and rollback result; it is not a Windows managed-update run or a real project-data migration test.
+
 ## What counts as proof
 
 Only a completed successful live run on the exact candidate or main commit is

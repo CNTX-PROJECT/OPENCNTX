@@ -102,9 +102,15 @@ jobs:
         run: |
           python tools/render_visual_tokens.py --check
           python tools/visual_quality_gate.py
-      - name: Check release version on main
-        if: github.event_name == 'push'
-        run: python tools/release_version_gate.py --repository .
+      - name: Check release version or published maintenance
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        run: |
+          release_status="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["tool"]["opencntx"]["release"]["status"])')"
+          if [ "$release_status" = "published" ]; then
+            python tools/release_version_gate.py --repository . --maintenance
+          else
+            python tools/release_version_gate.py --repository .
+          fi
       - name: Build candidate artifacts
         run: |
           commit="$(git rev-parse HEAD)"

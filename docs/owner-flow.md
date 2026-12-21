@@ -1,6 +1,6 @@
 # OWNER flow
 
-> Contract reference. Earlier version numbers identify when behavior was introduced, not the current download. See [release status](releases.md) for v1.8.7 and its evidence boundaries.
+> Contract reference. Earlier version numbers identify when behavior was introduced, not the current download. See [release status](releases.md) for v2.0.0 and its evidence boundaries.
 
 [Overview](../README.md) · [Get started](start-here.md) · [How it works](how-it-works.md) · [Workspace](workspace.md) · [Commands](commands.md) · [Security](security.md) · [All guides](README.md)
 

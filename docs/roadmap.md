@@ -4,18 +4,18 @@
 
 ## Orientation
 
-Current published release: **v1.8.7**. Current source is the **v2.0.0** development candidate; it removes OPENCNTX's local search engine and treats QMD as an external retrieval tool.
+Current published release: **v2.0.0**. This major release removes OPENCNTX's local search engine and uses QMD as an external retrieval tool.
 
 This page is the current development overview. Historical task lists are records, not active instructions. It does not authorize changes to private project files or installed runtimes.
 
 ## Delivered product
 
-The regular v1.8.7 package and immutable artifacts are published. Current source retains the selected-file `init` → `pack` → `verify` path. QMD handles optional note retrieval outside this package. See [release status](releases.md) and the [v1.8.7 scope and qualification](release-1.8.7.md) for historical artifact evidence.
+The immutable v2.0.0 package and artifacts are published. Its exact source passed the Ubuntu and Windows Python 3.11–3.14 matrix and the quality, security and package-smoke job. An isolated Linux/Python 3.14 managed install moved from the exact v1.8.7 wheel to 2.0.0 and back to 1.8.7 with each checksum verified. Current source retains the selected-file `init` → `pack` → `verify` path. QMD handles optional note retrieval outside this package. See [release status](releases.md), the [2.0.0 scope](release-2.0.0.md), and the [installation evidence](install-and-update.md).
 
 ## Current open items
 
-**Next:** finish the one-off migration to direct QMD retrieval and check that
-the `rg` / QMD split is useful for actual project work. **Then:** establish
+**Next:** use the one-off migration to set up direct QMD retrieval for actual
+project work and check whether the `rg` / QMD split is useful. **Then:** establish
 whether the `init` → `pack` → `verify` workflow solves a recurring problem. If
 it does not, archive OPENCNTX instead of rebuilding search or orchestration.
 **Deferred:** add no adapter, MCP server, embedding model, or orchestration
@@ -34,9 +34,9 @@ layer without a specific task and evidence of value.
 - **Keep:** the small, inspectable file-selection, packaging, and verification
   path while it demonstrates a recurring use case. It can bound and verify a
   package independently of any search engine or model.
-- **Remove:** OPENCNTX's local FTS index, metadata search, and compact preview
-  search. They duplicate retrieval that QMD already provides and create their
-  own indexing, freshness, CLI, schema, test, and support surface.
+- **Removed in v2.0.0:** OPENCNTX's local FTS index, metadata search, and
+  compact preview search. QMD provides external retrieval without another
+  OPENCNTX index, freshness, CLI, schema, test, or support surface.
 - **Use directly:** QMD for Markdown retrieval. Start with BM25 `qmd search`;
   add embeddings or reranking only for a demonstrated relevance need. Keep
   QMD outside this Python package and CI.
