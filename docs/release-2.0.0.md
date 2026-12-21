@@ -1,22 +1,22 @@
-# OPENCNTX 2.0.0 — Unreleased candidate
+# OPENCNTX 2.0.0 — release scope
 
-This is the current development release note. No 2.0.0 artifact is published.
-The latest published package is v1.8.7; see [release status](releases.md).
+This page describes the 2.0.0 release scope. Check [release status](releases.md)
+and [install and update](install-and-update.md) for the current download,
+artifact hashes and exact installation route.
 
 ## Breaking changes
 
 - Remove `opencntx knowledge index build/status/search` and
   `opencntx preview-search`.
 - Remove OPENCNTX's local FTS5 and metadata search implementations, their
-  derived indexes, and search-only regression suites.
+  derived indexes.
 - Use QMD directly for keyword and optional semantic document retrieval.
   QMD, Node.js, and QMD models are not Python package or CI dependencies.
-- Drop CI jobs that reinstall historical OPENCNTX releases and run old writer
-  compatibility matrices. Current CI checks Python 3.11–3.14 on Ubuntu and
-  Windows, plus one Linux quality, security, and artifact-smoke job.
 
-Follow the [one-off QMD migration](migrate-to-qmd.md). Source files and other
-`.opencntx` records remain unchanged.
+Follow the [one-off QMD migration](migrate-to-qmd.md) only if you use OPENCNTX
+search. Set up an explicitly scoped QMD collection and verify retrieval before
+removing old search-derived files. QMD and Node.js are not included in the
+OPENCNTX package. Source files and other `.opencntx` records remain unchanged.
 
 ## Why
 
@@ -32,3 +32,14 @@ workflow: select local files, create a bounded package, then verify recorded
 bytes. The remaining explicit knowledge commands are still available but do
 not provide search. The roadmap tracks whether these workflows have recurring
 value; if not, archiving OPENCNTX is preferable to adding more layers.
+
+Before a managed update, inspect the existing installation and stage the exact
+current wheel and its published SHA-256 as the rollback artifact. Package
+rollback does not restore any separately removed project data. Use the exact
+commands in the current [installation guide](install-and-update.md) after the
+2.0.0 release is available.
+
+When 2.0.0 is published, install only the wheel attached to its GitHub Release
+and verify it against that release's `SHA256SUMS`. The source archive and
+`BUILD-RECORD.json` are attached to the same immutable release. OPENCNTX is not
+distributed through PyPI or TestPyPI.
